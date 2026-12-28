@@ -148,6 +148,12 @@ dialog{max-height:85vh}summary{min-height:44px;line-height:44px;font-weight:600;
 [data-skin=aurora] #list li{border-bottom:1px solid #4ff0b726}[data-skin=aurora] footer{background:#07131fee;border-top:1px solid #4ff0b755}
 dialog:not(#np)::before{content:"";display:block;width:44px;height:5px;border-radius:3px;background:var(--mut);opacity:.5;margin:0 auto 10px}
 h1,#head,dialog h2,dialog h3{cursor:pointer}
+#lw{position:absolute;z-index:2;left:18px;right:18px;bottom:calc(200px + env(safe-area-inset-bottom,0px));text-align:center;pointer-events:none;font:700 25px/1.45 "Avenir Next",system-ui,sans-serif;color:#fff}
+#lw .w{display:inline-block;white-space:nowrap}
+#lw i{display:inline-block;font-style:normal;text-shadow:0 0 14px #000,0 2px 4px #000,0 0 26px var(--acc);animation:lwin .6s var(--d) both,lwave 2.6s ease-in-out infinite}
+@keyframes lwin{from{opacity:0;scale:.6;filter:blur(8px)}}
+@keyframes lwave{50%{translate:0 -7px}}
+@media (prefers-reduced-motion:reduce){#lw i{animation:none}}
 </style>
 </head><body>
 <main>
@@ -181,7 +187,7 @@ h1,#head,dialog h2,dialog h3{cursor:pointer}
 <details><summary>Velocidad</summary><div id="s-speed"></div></details>
 <p id="fxm" role="status"></p><div class="bar"><button class="pri">Listo</button><button type="button" id="reset">Restablecer</button></div></form></dialog>
 <dialog id="np"><canvas id="gal" aria-hidden="true"></canvas><canvas id="skc" aria-hidden="true" hidden></canvas>
-<div class="npb" style="top:env(safe-area-inset-top,0px);text-align:left"><button id="npx">⌄ Cerrar</button><button id="npq" style="float:right">☰ Cola</button><button id="npl" style="float:right">Letra</button></div><div id="lyr" hidden></div>
+<div class="npb" style="top:env(safe-area-inset-top,0px);text-align:left"><button id="npx">⌄ Cerrar</button><button id="npq" style="float:right">☰ Cola</button><button id="npl" style="float:right">Letra</button><button id="npw" style="float:right">✨ Viva</button></div><div id="lw" aria-live="off" hidden></div><div id="lyr" hidden></div>
 <div class="npb" style="bottom:env(safe-area-inset-bottom,0px)"><div id="npt"></div><div id="npa"></div>
 <input type="range" id="nps" min="0" max="1000" value="0" aria-label="Posición"><div class="times"><span id="npc">0:00</span><span id="npd">0:00</span></div>
 <div class="row ctl" style="justify-content:space-around"><button class="big" data-p="prev" aria-label="Anterior">⏮︎</button><button class="big" data-p="play" id="npp" aria-label="Reproducir o pausar">▶︎</button><button class="big" data-p="next" aria-label="Siguiente">⏭︎</button></div></div></dialog>
@@ -190,7 +196,7 @@ h1,#head,dialog h2,dialog h3{cursor:pointer}
 <button id="exp1" class="pri">Guardar copia</button> <button id="imp1">Restaurar copia</button><input type="file" id="impf" accept=".json,application/json" hidden><p id="bm" role="status"></p><form method="dialog"><button>Cerrar</button></form></dialog>
 <dialog id="mn"><form method="dialog" class="menu">
 <h3>Apariencia</h3><div id="skins" role="group" aria-label="Skin"></div><label hidden>Skin <select id="skin"><option value="">Clásico</option><option value="fut">Futurista</option><option value="rock">Rockola retro</option><option value="synth">Retrofuturo</option><option value="ele">Elegance</option><option value="glass">Cristal</option><option value="aero">Aero</option><option value="brut">Brutal</option><option value="aurora">Aurora</option></select></label>
-<h3>Biblioteca</h3><button id="fav" aria-pressed="false">♡ Solo favoritas</button><button id="sel">Seleccionar canciones</button><label>Ordenar <select id="sort"><option value="new">Recientes</option><option value="title">Título</option><option value="artist">Artista</option><option value="plays">Más escuchadas</option></select></label><button id="noart">Canciones sin carátula</button><button id="retry">Reintentar carátulas</button><button id="dedupe">Quitar canciones repetidas</button>
+<h3>Biblioteca</h3><button id="fav" aria-pressed="false">♡ Solo favoritas</button><button id="sel">Seleccionar canciones</button><label>Ordenar <select id="sort"><option value="new">Recientes</option><option value="title">Título</option><option value="artist">Artista</option><option value="plays">Más escuchadas</option></select></label><button id="noart">Canciones sin carátula</button><button id="retry">Reintentar carátulas</button><button id="alll">⬇︎ Descargar todas las letras</button><button id="dedupe">Quitar canciones repetidas</button>
 <h3>Sonido</h3><button id="eq">🎚 Ecualizador y efectos</button><label>Apagar <select id="sleep"><option value="0">Nunca</option><option value="15">En 15 min</option><option value="30">En 30 min</option><option value="60">En 60 min</option></select></label>
 <h3>Herramientas</h3><button id="more">Copia de seguridad</button><button id="test">Probar conexión</button>
 <button class="pri">Cerrar</button></form></dialog>
@@ -372,8 +378,8 @@ function build(){
  const conv=ac.createConvolver(),wet=G(),ir=ac.createBuffer(2,ac.sampleRate*1.8,ac.sampleRate);
  for(const c of [0,1]){const d=ir.getChannelData(c);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3)}
  conv.buffer=ir;mg2.connect(conv);conv.connect(wet);wet.connect(bus);
- const lim=ac.createDynamicsCompressor(),an=ac.createAnalyser();an.fftSize=128;an.connect(ac.destination);
- N={auto,pre,bands,eqOut,exIn,exOut,comp,mk,dyn,st,m,vol,cf,wet,bus,lim,an};
+ const lim=ac.createDynamicsCompressor(),an=ac.createAnalyser();an.fftSize=128;const master=G();an.connect(master);master.connect(ac.destination);
+ N={master,auto,pre,bands,eqOut,exIn,exOut,comp,mk,dyn,st,m,vol,cf,wet,bus,lim,an};
  apply();level();draw();
  if(ac.audioWorklet){const u=URL.createObjectURL(new Blob([EXP],{type:'text/javascript'}));
   ac.audioWorklet.addModule(u).then(()=>{N.ex=new AudioWorkletNode(ac,'expander',{outputChannelCount:[2],channelCount:2,channelCountMode:'explicit'});apply()}).catch(()=>$('fxm').textContent='El expansor no está disponible aquí.')}
@@ -848,6 +854,42 @@ for(const d of document.querySelectorAll('dialog'))d.addEventListener('click',e=
 function goHome(){if(group!==null){group=null;render()}else if(tab!=='all'){tab='all';render()}scrollTo(0,0)}
 document.querySelector('h1').onclick=goHome;$('head').onclick=goHome;
 document.querySelector('h1').parentElement.addEventListener('click',e=>{if(e.target===e.currentTarget)goHome()});
+
+// ---------- Todas las letras de una vez ----------
+let lyrJob=false;
+$('alll').onclick=async()=>{
+ $('mn').close();if(lyrJob){lyrJob=false;return}
+ const list=songs.filter(x=>!x.lyrics);if(!list.length){$('msg').textContent='Todas tienen letra guardada.';return}
+ lyrJob=true;$('alll').textContent='✕ Detener descarga de letras';let ok=0,n=0,down=0;
+ for(const x of list){if(!lyrJob)break;$('msg').textContent='Letras '+(++n)+' de '+list.length+'…';
+  const r=await lyrics(x,true);if(r===undefined){if(++down>=3)break}else{down=0;if(r)ok++}
+  await new Promise(z=>setTimeout(z,700))}
+ lyrJob=false;$('alll').textContent='⬇︎ Descargar todas las letras';
+ $('msg').textContent=(down>=3?'El catálogo de letras no responde. ':'')+'Guardé '+ok+' letras. '+songs.filter(x=>!x.lyrics).length+' canciones siguen sin letra.';
+};
+// ---------- Auriculares: si la pausa no la hizo la app, retomar al reconectar ----------
+let mine=false,held=0;
+const pauseNow=au.pause.bind(au);au.pause=()=>{mine=true;held=0;pauseNow()};
+au.addEventListener('pause',()=>{if(!mine&&!au.ended&&au.currentTime>0&&au.readyState>2){held=Date.now();$('msg').textContent='En pausa. Si no sigue al reconectar, toca ▶︎.'}mine=false});
+au.addEventListener('play',()=>{held=0;mine=false});
+// se ignora el aviso que llega al desconectar, para que no suene por el altavoz
+navigator.mediaDevices?.addEventListener?.('devicechange',()=>{const t=Date.now()-held;if(held&&au.paused&&t>3000&&t<600000)au.play().catch(()=>{})});
+// ---------- Letra viva sobre las ondas ----------
+let lwOn=true,lwLast=null;try{lwOn=localStorage.getItem('lw')!=='0'}catch(e){}
+function liveLyric(){
+ const box=$('lw'),show=lwOn&&$('np').open&&$('lyr').hidden;box.hidden=!show;if(!show)return;
+ let text='';
+ if(lines.length){
+  if(lines.some(l=>l.at!==undefined)){for(const l of lines)if(l.at!==undefined&&l.at<=au.currentTime)text=l.text||'♪'}
+  else{const v=lines.filter(l=>l.text),d=au.duration;if(v.length&&isFinite(d)){const k=(au.currentTime-d*.07)/(d*.86);if(k>=0&&k<1)text=v[Math.floor(k*v.length)].text}}
+ }
+ if(text===lwLast)return;lwLast=text;let i=0;
+ box.replaceChildren(...text.split(' ').flatMap(w=>{const word=el('span','w');for(const ch of w){const c=el('i','',ch);c.style.animationDelay=(i++*-.09)+'s';c.style.setProperty('--d',Math.min(i*.022,.6)+'s');word.append(c)}return[word,' ']}));
+}
+const lwBtn=()=>{$('npw').setAttribute('aria-pressed',lwOn);$('npw').style.opacity=lwOn?1:.45};
+$('npw').onclick=()=>{lwOn=!lwOn;try{localStorage.setItem('lw',lwOn?'1':'0')}catch(e){}lwLast=null;lwBtn();liveLyric();if(lwOn&&!(songs.find(x=>x.id===cur)||{}).lyrics)$('msg').textContent='Esta canción aún no tiene letra guardada.'};
+lwBtn();for(const ev of ['timeupdate','loadstart','seeked'])au.addEventListener(ev,()=>{if(ev==='loadstart')lwLast=null;liveLyric()});
+for(const id of ['open','npl'])$(id).addEventListener('click',()=>setTimeout(liveLyric,50));
 addEventListener('online',()=>lookup(songs));
 
 // Archivos muy largos (popurrís, mezclas): se reproducen, pero no se analizan para no agotar la memoria
@@ -1031,6 +1073,9 @@ $('auto').onclick=async()=>{
 
 // ---------- Letras (LRCLIB) ----------
 // Devuelve true si la encuentra, false si no existe y undefined si falla la conexión
+// duración de una canción que no está sonando, para guardar la letra con sus tiempos
+async function lengthOf(s){try{const a=mem.get(s.id)||await tx(['audio'],'readonly',t=>t.objectStore('audio').get(s.id)),u=URL.createObjectURL(new Blob([a.data],{type:a.type})),m=new Audio();
+ const d=await new Promise(ok=>{m.preload='metadata';m.onloadedmetadata=()=>ok(m.duration);m.onerror=()=>ok(0);setTimeout(()=>ok(0),3000);m.src=u;m.load()});URL.revokeObjectURL(u);return isFinite(d)?d:0}catch(e){return 0}}
 async function lyrics(s,force){
  if(!s||(!force&&(s.lyrics||s.lyr)))return !!(s&&s.lyrics);
  let list=[];
@@ -1039,7 +1084,7 @@ async function lyrics(s,force){
    list=list.filter(x=>match([x],s));if(list.length)break}
  }catch(e){return}
  // Los tiempos solo sirven si la versión dura casi lo mismo
- const dur=s.id===cur&&isFinite(au.duration)?au.duration:0,gap=x=>dur?Math.abs(x.duration-dur):0;
+ const dur=s.id===cur&&isFinite(au.duration)?au.duration:await lengthOf(s),gap=x=>dur?Math.abs(x.duration-dur):0;
  list.sort((a,b)=>gap(a)-gap(b)||!!b.synced-!!a.synced);
  const hit=list[0];s.lyr=1;if(hit)s.lyrics=((dur&&gap(hit)<=4&&hit.synced)||hit.plain||hit.synced.replace(/\[[^\]]*\]/g,'')).slice(0,20000);
  await save([s]);if(s.id===cur)drawLyrics();return !!hit;
@@ -1072,7 +1117,11 @@ $('lren').onclick=async()=>{const old=group,p=ask(field('ln','Nuevo nombre'),fal
 $('ldel').onclick=()=>{const b=$('ldel');if(b.textContent==='Borrar lista'){b.textContent='¿Seguro?';setTimeout(()=>b.textContent='Borrar lista',3000);return}
  b.textContent='Borrar lista';const c=songs.filter(s=>(s.lists||[]).includes(group));for(const s of c)s.lists=s.lists.filter(x=>x!==group);group=null;render();save(c)};
 $('bGenre').onclick=()=>bulk('genre');$('bList').onclick=()=>bulk('list');
-$('sleep').onchange=e=>{clearTimeout(timer);const m=+e.target.value;if(m)timer=setTimeout(()=>{au.pause();e.target.value='0'},m*60000)};
+// Apagado suave: baja el volumen en los últimos 30 s (en iPhone solo con los efectos activados)
+let fader;
+const loud=v=>{if(typeof N!=='undefined'&&N&&N.master)N.master.gain.value=v;au.volume=v};
+function fadeOut(){const t0=Date.now();clearInterval(fader);fader=setInterval(()=>{const k=1-(Date.now()-t0)/30000;if(k>0)return loud(k*k);clearInterval(fader);au.pause();loud(1);$('sleep').value='0'},250)}
+$('sleep').onchange=e=>{clearTimeout(timer);clearInterval(fader);loud(1);const m=+e.target.value;if(m)timer=setTimeout(fadeOut,m*60000-30000)};
 async function backfill(){for(const s of songs){if(s.album!==undefined&&s.genre!==undefined)continue;try{const a=await tx(['audio'],'readonly',t=>t.objectStore('audio').get(s.id));const g=await tags(new Blob([a.data],{type:a.type}));s.genre=s.genre??genre(g.genre);s.album=g.album||'';s.track=parseInt(g.track)||0;await save([s])}catch(e){}}render()}
 (async()=>{try{db=await open();songs=await tx(['meta'],'readonly',t=>t.objectStore('meta').getAll())}catch(e){db=null}flowReady=true;render();if(db)await resume();if(db)backfill().then(()=>lookup(songs));else lookup(songs)})();
 </script>
