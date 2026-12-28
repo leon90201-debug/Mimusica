@@ -141,14 +141,14 @@ dialog{max-height:85vh}summary{min-height:44px;line-height:44px;font-weight:600;
 <dialog id="md"><h2>Copia de seguridad</h2><p>Guarda estilos, listas, favoritas y carátulas. No incluye el audio.</p>
 <button id="exp1" class="pri">Guardar copia</button> <button id="imp1">Restaurar copia</button><input type="file" id="impf" accept=".json,application/json" hidden><p id="bm" role="status"></p><form method="dialog"><button>Cerrar</button></form></dialog>
 <dialog id="mn"><form method="dialog" class="menu">
-<button id="fav" aria-pressed="false">♡ Solo favoritas</button><button id="sel">Seleccionar canciones</button><button id="eq">🎚 Sonido</button><button id="noart">Canciones sin carátula</button><button id="dedupe">Quitar canciones repetidas</button><button id="retry">Reintentar carátulas</button><label>Skin <select id="skin"><option value="">Clásico</option><option value="fut">Futurista</option><option value="rock">Rockola retro</option><option value="synth">Retrofuturo</option></select></label><button id="more">Copia de seguridad</button>
+<button id="fav" aria-pressed="false">♡ Solo favoritas</button><button id="sel">Seleccionar canciones</button><button id="eq">🎚 Sonido</button><button id="noart">Canciones sin carátula</button><button id="dedupe">Quitar canciones repetidas</button><button id="test">Probar conexión</button><button id="retry">Reintentar carátulas</button><label>Skin <select id="skin"><option value="">Clásico</option><option value="fut">Futurista</option><option value="rock">Rockola retro</option><option value="synth">Retrofuturo</option></select></label><button id="more">Copia de seguridad</button>
 <label>Ordenar <select id="sort"><option value="new">Recientes</option><option value="title">Título</option><option value="artist">Artista</option><option value="plays">Más escuchadas</option></select></label>
 <label>Apagar <select id="sleep"><option value="0">Nunca</option><option value="15">En 15 min</option><option value="30">En 30 min</option><option value="60">En 60 min</option></select></label>
 <button class="pri">Cerrar</button></form></dialog>
 <dialog id="sd"><h2>Buscar música</h2>
 <input id="sq" type="search" class="in" placeholder="Canción o artista" aria-label="Canción o artista">
-<div class="bar"><button class="pri" id="sgo">Buscar</button><button id="sphone" class="tab">Buscar en mi teléfono</button></div>
-<div id="sres" role="status"></div><form method="dialog"><button>Cerrar</button></form></dialog>
+<div class="bar"><button class="pri" id="sgo">Buscar</button><button id="sphone" class="tab">Buscar en mi teléfono</button><button id="usb" class="tab">Memoria externa</button><button id="dir" class="tab">Carpeta completa</button></div>
+<input type="file" id="folder" webkitdirectory multiple hidden><small>Memoria externa: conéctala y, en Archivos, elígela en “Explorar”.</small><div id="sres" role="status"></div><form method="dialog"><button>Cerrar</button></form></dialog>
 <dialog id="ed"><h2>Recortar</h2><p id="edn"></p><button id="auto" class="pri">✨ Detectar cortes solo</button><div id="segs"></div><audio id="cut" controls playsinline style="width:100%"></audio>
 <div class="bar"><button id="ma" class="tab">Inicio aquí</button><button id="mb" class="tab">Fin aquí</button></div>
 <div id="pts"></div><label>Nombre del recorte<input id="cname" class="in" style="width:100%;box-sizing:border-box"></label>
@@ -168,8 +168,10 @@ const fmt=s=>isFinite(s)?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(
 let flowReady=false,noArt=false,tab='all',group=null,selecting=false,queue=[],timer;
 const sel=new Set();
 const keys=s=>tab==='album'?[s.album||'Sin álbum']:tab==='genre'?[s.genre||'Sin estilo']:tab==='artist'?[s.artist]:s.lists||[];
-const view=()=>{const q=$('q').value.toLowerCase(),o=$('sort').value;
- const v=songs.filter(s=>(!onlyFav||s.fav)&&(!noArt||!s.art)&&(s.title+' '+s.artist+' '+(s.genre||'')+' '+(s.album||'')).toLowerCase().includes(q)&&(tab==='all'||group===null||keys(s).includes(group)));
+const fold=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[_\-–—.]+/g,' ');
+const found=(s,q)=>{const all=fold([s.title,s.artist,s.genre,s.album,s.file,(s.lists||[]).join(' ')].join(' '));return fold(q).split(/\s+/).every(w=>all.includes(w))};
+const view=()=>{const q=$('q').value,o=$('sort').value;
+ const v=songs.filter(s=>(!onlyFav||s.fav)&&(!noArt||!s.art)&&found(s,q)&&(tab==='all'||group===null||keys(s).includes(group)));
  const P=x=>(x.pos||{})[group]??1e15;
  return v.sort((a,b)=>group!==null&&tab==='list'?P(a)-P(b)||a.id.localeCompare(b.id):group!==null&&tab==='album'?(a.track||999)-(b.track||999):o==='new'?b.id.localeCompare(a.id):o==='plays'?(b.plays||0)-(a.plays||0):a[o].localeCompare(b[o]))};
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
@@ -208,10 +210,9 @@ async function remove(list){
  if(db)await tx(['meta','audio'],'readwrite',t=>{for(const i of ids){t.objectStore('meta').delete(i);t.objectStore('audio').delete(i)}});
  if(ids.has(cur)){au.pause();au.removeAttribute('src');cur=null;$('now').textContent='Nada en reproducción';$('who').textContent='';$('mini').hidden=true}render()}
 async function edit(s){
- const p=ask(field('eT','Título')+field('eA','Artista')+field('eG','Estilo',1)+field('eB','Álbum')+'<div id="eL"></div>'+field('eN','Nueva lista')+'<button type="button" id="find" class="pri">Buscar carátula</button><div id="found"></div><label>Letra (.lrc o .txt)<input type="file" id="lrc" accept=".lrc,.txt,text/plain"></label><button type="button" id="nxt" class="tab">Reproducir a continuación</button><button type="button" id="cutb" class="tab">✂️ Recortar</button><button type="button" id="idb" class="tab">🎙 Identificar por el audio</button><button type="button" id="lyb" class="tab">📝 Buscar letra</button>',true);
+ const p=ask(field('eT','Título')+field('eA','Artista')+field('eG','Estilo',1)+field('eB','Álbum')+'<div id="eL"></div>'+field('eN','Nueva lista')+'<button type="button" id="find" class="pri">Buscar carátula</button><div id="found"></div><label>Letra (.lrc o .txt)<input type="file" id="lrc" accept=".lrc,.txt,text/plain"></label><button type="button" id="nxt" class="tab">Reproducir a continuación</button><button type="button" id="cutb" class="tab">✂️ Recortar</button><button type="button" id="lyb" class="tab">📝 Buscar letra</button>',true);
  $('nxt').onclick=()=>{if(!cur){queue=[s.id];play(s.id)}else if(s.id!==cur){queue=queue.filter(i=>i!==s.id);if(!queue.includes(cur))queue.unshift(cur);queue.splice(queue.indexOf(cur)+1,0,s.id);preload()}$('dlg').close()};
  $('find').onclick=()=>pick(s);
- $('idb').onclick=()=>{$('dlg').close();identify(s)};
  $('lyb').onclick=async()=>{$('dlg').close();$('msg').textContent='Buscando letra…';s.lyr=0;const ok=await lyrics(s,true);$('msg').textContent=ok?'Letra guardada. Ábrela con “Letra” en Sonando ahora.':ok===false?'No encontré la letra de “'+s.title+'”.':'No se pudo conectar para buscar la letra.'};
  $('cutb').onclick=()=>{$('dlg').close();editor(s)};
  $('lrc').onchange=async e=>{s.lyrics=(await e.target.files[0].text()).slice(0,20000);await save([s]);drawLyrics()};
@@ -413,7 +414,7 @@ const big=u=>u&&u.replace('100x100','600x600');
 // Dos catálogos: si Apple falla o no tiene la canción, se prueba Deezer
 async function search(term){
  let out=[],ok=false;
- try{const d=await jsonp('https://itunes.apple.com/search?media=music&entity=song&limit=8&country=MX&lang=es_mx&term='+encodeURIComponent(term));ok=true;
+ try{const u='https://itunes.apple.com/search?media=music&entity=song&limit=8&country=MX&lang=es_mx&term='+encodeURIComponent(term);let d;try{d=await getJSON(u)}catch(e){d=await jsonp(u)}ok=true;
   out=(d.results||[]).map(r=>({title:r.trackName,artist:r.artistName,genre:r.primaryGenreName,albumName:r.collectionName,no:r.trackNumber,art:big(r.artworkUrl100)}))}catch(e){}
  if(!out.length)try{const d=await jsonp('https://api.deezer.com/search?output=jsonp&limit=8&q='+encodeURIComponent(term));ok=true;
   out=(d.data||[]).map(r=>({title:r.title,artist:r.artist.name,art:r.album.cover_big,albumName:r.album.title,album:r.album.id}))}catch(e){}
@@ -431,12 +432,13 @@ async function applyHit(s,r,replace){
 const todo=new Set();let busy=false;
 function lookup(list){for(const s of list)if(s.checked!==3&&(!s.genre||!s.art))todo.add(s);run()}
 async function run(){
- if(busy)return;busy=true;let miss=0,done=0;
+ if(busy)return;busy=true;let miss=0,done=0,down=0;
  try{for(const s of todo){
   if(!songs.includes(s)){todo.delete(s);continue}
   $('msg').textContent='Buscando carátula: '+s.title+'…';
   let hit;try{for(const q of queries(s)){hit=match(await search(q),s);if(hit)break;await new Promise(r=>setTimeout(r,1500))}}
-  catch(e){$('msg').textContent='No se pudo conectar con los catálogos. Si usas bloqueador o VPN, desactívalo y vuelve a abrir.';return}
+  catch(e){todo.delete(s);if(++down<3)continue;$('msg').textContent='Los catálogos no responden. Toca ☰ → Probar conexión.';return}
+  down=0;
   if(hit){await applyHit(s,hit);done++}else miss++;
   s.checked=3;todo.delete(s);await save([s]);if(!$('dlg').open)render();
   await new Promise(r=>setTimeout(r,3200));
@@ -708,7 +710,7 @@ async function download(id,who,b){
 let asked=0,typing;
 async function searchMusic(online=true){
  const q=$('sq').value.trim(),box=$('sres'),n=++asked;if(!q){box.replaceChildren();return}
- const k=norm(q),mine=songs.filter(s=>norm(s.title+' '+s.artist+' '+(s.album||'')+' '+(s.file||'')).includes(k)).slice(0,20);
+ const mine=songs.filter(s=>found(s,q)).slice(0,20);
  const own=el('ul');for(const s of mine){const b=el('button','','▶︎');b.setAttribute('aria-label','Reproducir '+s.title);b.onclick=()=>{queue=mine.map(x=>x.id);play(s.id)};own.append(li(s.title,s.artist,b))}
  const web=el('ul'),status=el('p','',online?'Buscando música libre…':'Toca “Buscar” para buscar en internet.');
  box.replaceChildren(el('h3','','En tu biblioteca'),mine.length?own:el('p','','Nada con ese nombre.'),el('h3','','Música libre (Internet Archive)'),status,web,el('h3','','Buscar para comprar o descargar'),
@@ -722,8 +724,8 @@ async function searchMusic(online=true){
 }
 $('find2').onclick=()=>{$('sq').value=$('q').value;$('sd').showModal();if($('sq').value)searchMusic(false)};
 $('sgo').onclick=()=>{clearTimeout(typing);searchMusic(true)};
-// Al escribir: tu biblioteca al instante; internet solo si no la tienes
-$('sq').oninput=()=>{clearTimeout(typing);searchMusic(false);const q=norm($('sq').value);if(q.length>2&&!songs.some(s=>norm(s.title+' '+s.artist+' '+(s.album||'')+' '+(s.file||'')).includes(q)))typing=setTimeout(()=>searchMusic(true),900)};$('sq').onkeydown=e=>{if(e.key==='Enter')searchMusic(true)};
+// Al escribir: tu biblioteca al instante e internet al dejar de teclear
+$('sq').oninput=()=>{clearTimeout(typing);searchMusic(false);if($('sq').value.trim().length>2)typing=setTimeout(()=>searchMusic(true),900)};$('sq').onkeydown=e=>{if(e.key==='Enter')searchMusic(true)};
 $('sphone').onclick=()=>{$('sd').close();$('file').click()};
 addEventListener('online',()=>lookup(songs));
 
@@ -896,25 +898,17 @@ async function lyrics(s,force){
  await save([s]);if(s.id===cur)drawLyrics();return !!hit;
 }
 au.addEventListener('playing',()=>lyrics(songs.find(x=>x.id===cur)));
-// ---------- Identificar por el audio (AudD, con tu propia clave) ----------
-async function identify(s){
- let token=pref('audd');
- const p=ask('<p>Se envían 12 segundos de “<span id="idn"></span>” a AudD para reconocerla. Necesitas tu propia clave (api_token) de <a href="https://dashboard.audd.io" target="_blank" rel="noopener">AudD</a>; revisa allí sus límites y precios.</p>'+field('tok','Tu clave (se guarda solo en este teléfono)'),false);
- $('idn').textContent=s.title;$('tok').value=token||'';if(!await p)return;
- token=$('tok').value.trim();if(!token){$('msg').textContent='Falta la clave de AudD.';return}pref('audd',token);
- $('msg').textContent='Escuchando “'+s.title+'”…';
- try{const a=mem.get(s.id)||await tx(['audio'],'readonly',t=>t.objectStore('audio').get(s.id));
-  let clip;if(isMp3(a))clip=mp3Cut(a.data,45,57)||mp3Cut(a.data,0,12);
-  else{if(a.data.byteLength>25e6)throw new Error('Archivo demasiado grande para este formato.');const d=await new Promise(ok=>{const t=new Audio(URL.createObjectURL(new Blob([a.data],{type:a.type})));t.onloadedmetadata=()=>ok(t.duration);t.onerror=()=>ok(0)});const from=d>60?45:0;clip=await wavCut(a.data,from,from+12)}
-  const form=new FormData();form.append('api_token',token);form.append('file',clip,isMp3(a)?'trozo.mp3':'trozo.wav');
-  const r=await(await fetch('https://api.audd.io/',{method:'POST',body:form})).json();
-  if(r.status!=='success')throw new Error('AudD: '+((r.error&&r.error.error_message)||'no aceptó la petición.'));
-  const f=r.result;if(!f){$('msg').textContent='No reconocí “'+s.title+'”.';return}
-  const ok=ask('<p>Parece que es:</p><p><b id="it"></b><br><span id="ia"></span></p><p>¿Cambio el título y el artista?</p>',false);
-  $('it').textContent=f.title;$('ia').textContent=f.artist;if(!await ok){render();return}
-  s.title=f.title;s.artist=f.artist;if(f.album)s.album=f.album;s.checked=0;s.lyr=0;delete s.lyrics;await save([s]);render();lookup([s]);lyrics(s,true);
- }catch(e){$('msg').textContent=e.message&&/AudD|grande/.test(e.message)?e.message:'No se pudo identificar. Revisa tu conexión.'}
-}
+
+async function getJSON(u){const c=new AbortController(),t=setTimeout(()=>c.abort(),9000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error('error '+r.status);return await r.json()}finally{clearTimeout(t)}}
+// Comprueba en este teléfono qué servicios responden
+$('test').onclick=async()=>{
+ $('mn').close();const apple='https://itunes.apple.com/search?media=music&entity=song&limit=1&term=shakira';
+ const checks=[['Carátulas de Apple',()=>getJSON(apple)],['Apple, segunda vía',()=>jsonp(apple)],['Carátulas de Deezer',()=>jsonp('https://api.deezer.com/search?output=jsonp&limit=1&q=shakira')],['Letras (LRCLIB)',()=>getJSON('https://lrclib.net/api/search?q=shakira')],['Música libre (Internet Archive)',()=>getJSON('https://archive.org/advancedsearch.php?q=mediatype%3Aaudio&fl[]=identifier&rows=1&output=json')]];
+ ask('<p><b>Prueba de conexión</b></p><ul id="tl"></ul>',false);
+ for(const[name,run]of checks){const l=el('li','',name+': probando…');$('tl').append(l);try{await run();l.textContent='✅ '+name}catch(e){l.textContent='❌ '+name+(e&&e.message?' ('+e.message+')':'')}}
+};
+$('usb').onclick=$('dir').onclick=e=>{const d=e.target.id==='dir';$('sd').close();(d?$('folder'):$('file')).click()};
+$('folder').onchange=e=>{const files=[...e.target.files].filter(f=>/\.(mp3|m4a|aac|wav|flac)$/i.test(f.name));e.target.value='';if(!files.length){$('msg').textContent='No encontré audio en esa carpeta.';return}$('file').onchange({target:{files,value:''}})};
 for(const b of $('tabs').children)b.onclick=()=>{tab=b.dataset.t;group=null;render()};
 $('back').onclick=()=>{group=null;render()};
 $('sort').onchange=render;
