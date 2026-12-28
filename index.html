@@ -166,6 +166,12 @@ h1{white-space:nowrap;font-size:clamp(19px,6.2vw,27px)!important;min-width:0;ove
 .art.find{animation:spin_ .9s linear infinite}@keyframes spin_{to{rotate:360deg}}
 [data-skin=synth] h1{font-size:clamp(17px,5.4vw,25px)!important;letter-spacing:0}
 [data-skin=fut] h1{font-size:clamp(14px,4.3vw,19px)!important;letter-spacing:.08em}
+#np,#gal,#skc,#lyr{touch-action:pan-y}
+#nph{display:flex;gap:12px;align-items:center;justify-content:center;text-align:left;margin-bottom:6px}
+#nph>div{min-width:0}#npt,#npa{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#npt{font-size:20px}
+#npart,#npart0{width:60px;height:60px;border-radius:12px;flex:none;object-fit:cover;box-shadow:0 6px 18px #0009}
+#npart0{background:#ffffff22;font-size:26px;padding:0}
+#lw{bottom:calc(226px + env(safe-area-inset-bottom,0px))!important}
 </style>
 </head><body>
 <main>
@@ -199,8 +205,8 @@ h1{white-space:nowrap;font-size:clamp(19px,6.2vw,27px)!important;min-width:0;ove
 <details><summary>Velocidad</summary><div id="s-speed"></div></details>
 <p id="fxm" role="status"></p><div class="bar"><button class="pri">Listo</button><button type="button" id="reset">Restablecer</button></div></form></dialog>
 <dialog id="np"><canvas id="gal" aria-hidden="true"></canvas><canvas id="skc" aria-hidden="true" hidden></canvas>
-<div class="npb" style="top:env(safe-area-inset-top,0px);text-align:left"><button id="npx">⌄ Cerrar</button><button id="npq" style="float:right">☰ Cola</button><button id="npl" style="float:right">Letra</button><button id="npw" style="float:right">✨ Viva</button></div><div id="lw" aria-live="off" hidden></div><div id="off" hidden><button id="offm" aria-label="Atrasar la letra">− letra</button><span id="offv"></span><button id="offp" aria-label="Adelantar la letra">letra +</button></div><div id="lyr" hidden></div>
-<div class="npb" style="bottom:env(safe-area-inset-bottom,0px)"><div id="npt"></div><div id="npa"></div>
+<div class="npb" style="top:env(safe-area-inset-top,0px);text-align:left"><button id="npx">⌄ Cerrar</button><button id="npq" style="float:right">☰ Cola</button><button id="npl" style="float:right">Letra</button><button id="npw" style="float:right">✨ Viva</button></div><div id="lw" aria-live="off" hidden></div><div id="off" hidden><button id="offm" aria-label="Atrasar la letra">− letra</button><span id="offv"></span><button id="offs" hidden>⟳ Buscar letra</button><button id="offp" aria-label="Adelantar la letra">letra +</button></div><div id="lyr" hidden></div>
+<div class="npb" style="bottom:env(safe-area-inset-bottom,0px)"><div id="nph"><img id="npart" alt="Carátula" hidden><button id="npart0" aria-label="Buscar carátula" hidden>♪</button><div><div id="npt"></div><div id="npa"></div></div></div>
 <input type="range" id="nps" min="0" max="1000" value="0" aria-label="Posición"><div class="times"><span id="npc">0:00</span><span id="npd">0:00</span></div>
 <div class="row ctl" style="justify-content:space-around"><button class="big" data-p="prev" aria-label="Anterior">⏮︎</button><button class="big" data-p="play" id="npp" aria-label="Reproducir o pausar">▶︎</button><button class="big" data-p="next" aria-label="Siguiente">⏭︎</button></div></div></dialog>
 <dialog id="qd"><h2 id="qh" role="button" tabindex="0" title="Cerrar">A continuación <small>⌄ toca para cerrar</small></h2><ul id="ql"></ul><form method="dialog"><button class="pri">Cerrar</button></form></dialog>
@@ -295,7 +301,7 @@ async function edit(s){
  $('find').onclick=()=>pick(s);
  $('lyb').onclick=async()=>{$('dlg').close();$('msg').textContent='Buscando letra…';s.lyr=0;const ok=await lyrics(s,true);$('msg').textContent=ok?'Letra guardada. Ábrela con “Letra” en Sonando ahora.':ok===false?'No encontré la letra de “'+s.title+'”.':'No se pudo conectar para buscar la letra.'};
  $('cutb').onclick=()=>{$('dlg').close();editor(s)};
- $('lrc').onchange=async e=>{s.lyrics=(await e.target.files[0].text()).slice(0,20000);await save([s]);drawLyrics()};
+ $('lrc').onchange=async e=>{s.lyrics=(await e.target.files[0].text()).slice(0,20000);s.lyr=2;await save([s]);drawLyrics()};
  $('eT').value=s.title;$('eA').value=s.artist;$('eG').value=s.genre||'';$('eB').value=s.album||'';options('eG',genres());
  for(const n of new Set(songs.flatMap(x=>x.lists||[]))){const l=el('label'),c=el('input');c.type='checkbox';c.value=n;c.checked=(s.lists||[]).includes(n);l.append(c,' '+n);$('eL').append(l)}
  $('del').textContent='Quitar canción';
@@ -897,7 +903,7 @@ function liveLyric(){
  let text='';
  if(lines.length){
   if(lines.some(l=>l.at!==undefined)){for(const l of lines)if(l.at!==undefined&&l.at<=au.currentTime+shift())text=l.text||'♪'}
-  else{const v=lines.filter(l=>l.text),d=au.duration;if(v.length&&isFinite(d)){const k=(au.currentTime-d*.07)/(d*.86);if(k>=0&&k<1)text=v[Math.floor(k*v.length)].text}}
+  else{const v=lines.filter(l=>l.text),d=au.duration;if(v.length&&isFinite(d)){const k=(au.currentTime+shift()-d*.07)/(d*.86);if(k>=0&&k<1)text=v[Math.floor(k*v.length)].text}}
  }
  if(text===lwLast)return;lwLast=text;let i=0;
  box.replaceChildren(...text.split(' ').flatMap(w=>{const word=el('span','w');for(const ch of w){const c=el('i','',ch);c.style.animationDelay=(i++*-.09)+'s';c.style.setProperty('--d',Math.min(i*.022,.6)+'s');word.append(c)}return[word,' ']}));
@@ -909,8 +915,12 @@ for(const id of ['open','npl'])$(id).addEventListener('click',()=>setTimeout(liv
 
 // ---------- Ajustar la letra ----------
 function shift(){const x=songs.find(q=>q.id===cur);return x&&x.off||0}
-function offBar(){const synced=lines.some(l=>l.at!==undefined),o=shift();$('off').hidden=!(synced&&(!$('lyr').hidden||lwOn));$('offv').textContent=(o>0?'+':'')+o.toFixed(1)+' s'}
-const nudge=d=>{const x=songs.find(q=>q.id===cur);if(!x)return;x.off=Math.round(((x.off||0)+d)*10)/10;save([x]);offBar();lwLast=null;lit=-2;liveLyric()};
+function offBar(){
+ const has=lines.some(l=>l.text),synced=lines.some(l=>l.at!==undefined),o=shift();
+ $('off').hidden=!cur;$('offm').hidden=$('offp').hidden=$('offv').hidden=!has;$('offs').hidden=has;
+ $('offv').textContent=(o>0?'+':'')+o.toFixed(synced?1:0)+' s'+(synced?'':' · sin tiempos');
+}
+const nudge=d=>{const x=songs.find(q=>q.id===cur);if(!x)return;if(!lines.some(l=>l.at!==undefined))d*=6;x.off=Math.round(((x.off||0)+d)*10)/10;save([x]);offBar();lwLast=null;lit=-2;liveLyric();footLyric()};
 $('offm').onclick=()=>nudge(-.5);$('offp').onclick=()=>nudge(.5);
 au.addEventListener('timeupdate',offBar);for(const id of ['open','npl','npw'])$(id).addEventListener('click',()=>setTimeout(offBar,60));
 // ---------- Espacio usado ----------
@@ -1009,12 +1019,28 @@ $('mini0').onclick=e=>{e.stopPropagation();findCover(songs.find(x=>x.id===cur),$
 function lineNow(){
  if(!lines.length)return'';
  if(lines.some(l=>l.at!==undefined)){let t='';for(const l of lines)if(l.at!==undefined&&l.at<=au.currentTime+shift())t=l.text||'♪';return t}
- const v=lines.filter(l=>l.text),d=au.duration;if(!v.length||!isFinite(d))return'';const k=(au.currentTime-d*.07)/(d*.86);return k>=0&&k<1?v[Math.floor(k*v.length)].text:'';
+ const v=lines.filter(l=>l.text),d=au.duration;if(!v.length||!isFinite(d))return'';const k=(au.currentTime+shift()-d*.07)/(d*.86);return k>=0&&k<1?v[Math.floor(k*v.length)].text:'';
 }
 function footLyric(){const t=lineNow();if($('fl').textContent!==t)$('fl').textContent=t}
 function bars(){const p=(au.duration?au.currentTime/au.duration*100:0)+'%';$('seek').style.setProperty('--p',p);$('nps').style.setProperty('--p',p)}
 for(const ev of ['timeupdate','loadstart','seeked','loadedmetadata']){au.addEventListener(ev,footLyric);au.addEventListener(ev,bars)}
 for(const id of ['seek','nps'])$(id).addEventListener('input',e=>e.target.style.setProperty('--p',e.target.value/10+'%'));
+
+$('offs').onclick=async()=>{const x=songs.find(q=>q.id===cur);if(!x)return;$('offs').textContent='Buscando…';const r=await lyrics(x,true);$('offs').textContent='⟳ Buscar letra';drawLyrics();offBar();$('msg').textContent=r?'Letra encontrada.':r===false?'No encontré la letra. Corrige título y artista.':'No pude conectar.'};
+// ---------- Carátula en el reproductor grande ----------
+function npArt(){const s=songs.find(x=>x.id===cur),i=$('npart');i.hidden=!(s&&s.art);if(s&&s.art&&i.getAttribute('src')!==s.art)i.src=s.art;$('npart0').hidden=!(s&&!s.art)}
+for(const ev of ['loadstart','playing','pause','timeupdate'])au.addEventListener(ev,npArt);
+$('open').addEventListener('click',()=>{npArt();offBar()});
+$('npart0').onclick=async()=>{const s=songs.find(x=>x.id===cur);$('np').close();await findCover(s);npArt()};
+// ---------- Deslizar para cambiar de canción ----------
+let swx=0,swy=0,swOk=false;
+$('np').addEventListener('touchstart',e=>{swOk=e.touches.length===1&&!e.target.closest('input,button,img');if(swOk){swx=e.touches[0].clientX;swy=e.touches[0].clientY}},{passive:true});
+$('np').addEventListener('touchend',e=>{
+ if(!swOk)return;swOk=false;const t=e.changedTouches[0],dx=t.clientX-swx,dy=t.clientY-swy;
+ if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.6)return;
+ if(e.cancelable)e.preventDefault();step(dx<0?1:-1);
+ $('nph').animate?.([{transform:'translateX('+(dx<0?70:-70)+'px)',opacity:0},{transform:'none',opacity:1}],{duration:350,easing:'ease-out'});
+},{passive:false});
 addEventListener('online',()=>lookup(songs));
 
 // Archivos muy largos (popurrís, mezclas): se reproducen, pero no se analizan para no agotar la memoria
@@ -1202,7 +1228,8 @@ $('auto').onclick=async()=>{
 async function lengthOf(s){try{const a=mem.get(s.id)||await readAudio(s.id),u=URL.createObjectURL(new Blob([a.data],{type:a.type})),m=new Audio();
  const d=await new Promise(ok=>{m.preload='metadata';m.onloadedmetadata=()=>ok(m.duration);m.onerror=()=>ok(0);setTimeout(()=>ok(0),3000);m.src=u;m.load()});URL.revokeObjectURL(u);return isFinite(d)?d:0}catch(e){return 0}}
 async function lyrics(s,force){
- if(!s||(!force&&(s.lyrics||s.lyr)))return !!(s&&s.lyrics);
+ const plain=!!s&&s.lyr===1&&!!s.lyrics&&!/\[\d+:\d/.test(s.lyrics);
+ if(!s||(!force&&!plain&&(s.lyrics||s.lyr)))return !!(s&&s.lyrics);
  let list=[];
  try{for(const q of queries(s)){const r=await fetch('https://lrclib.net/api/search?q='+encodeURIComponent(q));if(!r.ok)throw 0;
    list=(await r.json()).filter(x=>x.syncedLyrics||x.plainLyrics).map(x=>({title:x.trackName,artist:x.artistName,duration:x.duration,synced:x.syncedLyrics,plain:x.plainLyrics}));
@@ -1211,7 +1238,8 @@ async function lyrics(s,force){
  // Los tiempos solo sirven si la versión dura casi lo mismo
  const dur=s.id===cur&&isFinite(au.duration)?au.duration:await lengthOf(s),gap=x=>dur?Math.abs(x.duration-dur):0;
  list.sort((a,b)=>gap(a)-gap(b)||!!b.synced-!!a.synced);
- const hit=list[0];s.lyr=1;if(hit)s.lyrics=((dur&&gap(hit)<=4&&hit.synced)||hit.plain||hit.synced.replace(/\[[^\]]*\]/g,'')).slice(0,20000);
+ const hit=list[0],timed=hit&&hit.synced&&(!dur||gap(hit)<=12);s.lyr=plain&&!force?2:1;
+ if(hit&&(!(plain&&!force)||timed))s.lyrics=((timed&&hit.synced)||hit.plain||hit.synced.replace(/\[[^\]]*\]/g,'')).slice(0,20000);
  await save([s]);if(s.id===cur)drawLyrics();return !!hit;
 }
 au.addEventListener('playing',()=>lyrics(songs.find(x=>x.id===cur)));
