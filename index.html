@@ -173,6 +173,8 @@ h1{white-space:nowrap;font-size:clamp(19px,6.2vw,27px)!important;min-width:0;ove
 #npart0{background:#ffffff22;font-size:26px;padding:0}
 #lw{bottom:calc(226px + env(safe-area-inset-bottom,0px))!important}
 #flow,#flow *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#tabs .tab{flex:1 1 auto;padding:0 6px;font-size:13px;min-width:0}
+[data-skin=ele] #tabs .tab{font-size:10px;letter-spacing:.08em}
 </style>
 </head><body>
 <main>
@@ -181,7 +183,7 @@ h1{white-space:nowrap;font-size:clamp(19px,6.2vw,27px)!important;min-width:0;ove
 <input id="q" type="search" placeholder="Buscar canción, artista o álbum" aria-label="Buscar">
 <div id="tabs"><button class="tab" data-t="all">Canciones</button><button class="tab" data-t="album">Álbumes</button><button class="tab" data-t="artist">Artistas</button><button class="tab" data-t="genre">Estilos</button><button class="tab" data-t="list">Listas</button></div>
 <button id="fold" hidden></button><section id="flow" aria-label="Carátulas" hidden></section>
-<div class="bar"><button id="back" hidden>‹ Volver</button><button id="all" class="pri">▶︎ Reproducir</button><button id="lren" hidden>Renombrar</button><button id="ldel" hidden>Borrar lista</button></div>
+<div class="bar"><button id="back" hidden>‹ Volver</button><button id="all" class="pri">▶︎ Reproducir</button><button id="nl" class="pri" hidden>＋ Nueva lista</button><button id="lren" hidden>Renombrar</button><button id="ldel" hidden>Borrar lista</button></div>
 <div class="bar" id="bulk" hidden><button id="bAll" class="pri">✓ Seleccionar todas</button><span id="bn" role="status"></span><button id="bGenre" class="tab">Estilo</button><button id="bList" class="tab">A lista</button><button id="bDel" class="tab">Borrar</button><button id="bDone" class="pri">Listo</button></div>
 <h2 id="head" hidden></h2>
 <p id="msg" role="status"></p>
@@ -283,11 +285,11 @@ function render(){
  const v=view(),groups=tab!=='all'&&group===null;
  if(typeof flow==='function'&&flowReady)flow();
  for(const b of $('tabs').children)b.classList.toggle('on',b.dataset.t===tab);
- $('back').hidden=group===null;$('lren').hidden=$('ldel').hidden=!(tab==='list'&&group!==null);$('all').hidden=groups;$('fav').textContent=onlyFav?'♥ Viendo favoritas':'♡ Solo favoritas';$('head').hidden=group===null;$('head').textContent=group||'';$('bulk').hidden=!selecting;
+ $('back').hidden=group===null;$('lren').hidden=$('ldel').hidden=!(tab==='list'&&group!==null);$('all').hidden=groups;$('fav').textContent=onlyFav?'♥ Viendo favoritas':'♡ Solo favoritas';$('head').hidden=group===null;$('head').textContent=group||'';$('bulk').hidden=!selecting;$('nl').hidden=!(tab==='list'&&group===null&&!selecting);
  if(groups){
   const n={};for(const s of v)for(const k of keys(s))n[k]=(n[k]||0)+1;
   $('list').replaceChildren(...Object.keys(n).sort().map(k=>{const li=el('li'),b=el('button','song');const t=el('span','t');t.append(el('div','',k),el('small','',n[k]+(n[k]===1?' canción':' canciones')));const first=v.find(x=>x.art&&keys(x).includes(k));let pic=el('span','art','♫');if(first){pic=el('img','art');pic.src=first.art;pic.alt=''}b.append(pic,t);b.onclick=()=>{group=k;render()};li.append(b);return li}));
-  $('msg').textContent=Object.keys(n).length?'':tab==='list'?'Aún no hay listas. Usa “Seleccionar” y luego “Añadir a lista”.':'Aún no hay canciones.';
+  $('msg').textContent=Object.keys(n).length?'':tab==='list'?'Aún no hay listas. Toca “＋ Nueva lista”.':'Aún no hay canciones.';
  }else{
   const k=[tab,group,$('q').value,$('sort').value,onlyFav,noArt].join('|');if(k!==listKey){listKey=k;shown=STEP}
   tail.disconnect();$('list').replaceChildren(...v.slice(0,shown).map(row));sentinel(v);
@@ -1122,6 +1124,80 @@ function mp3Cut(buf,from,to){
  if(a>=0)parts.push(d.subarray(a,end));
  return parts.length?new Blob(parts,{type:'audio/mpeg'}):null;
 }
+// ---------- Cortar M4A/MP4 sin convertir ni cargarlo entero (sirve con archivos normales y fragmentados) ----------
+const mp4Cache=new WeakMap();
+const rd=(d,o)=>(d[o]*16777216+(d[o+1]<<16|d[o+2]<<8|d[o+3]));
+const rd64=(d,o)=>rd(d,o)*4294967296+rd(d,o+4);
+const tag4=(d,o)=>String.fromCharCode(d[o],d[o+1],d[o+2],d[o+3]);
+function boxes(d,a,z){const out=[];while(a+8<=z){let n=rd(d,a),h=8;if(n===1){n=rd64(d,a+8);h=16}else if(!n)n=z-a;if(n<h||a+n>z)break;out.push({t:tag4(d,a+4),at:a,a:a+h,z:a+n});a+=n}return out}
+const kid=(d,b,...path)=>path.reduce((x,t)=>x&&boxes(d,x.a,x.z).find(k=>k.t===t),b);
+async function mp4Read(blob){
+ const bytes=async(a,z)=>new Uint8Array(await blob.slice(a,z).arrayBuffer());
+ let pos=0,moov=null;const moofs=[];
+ while(pos+8<=blob.size){const h=await bytes(pos,pos+16);let n=rd(h,0);if(n===1)n=rd64(h,8);else if(!n)n=blob.size-pos;if(n<8)break;const t=tag4(h,4);
+  if(t==='moov')moov=await bytes(pos,pos+n);else if(t==='moof')moofs.push({pos,d:await bytes(pos,pos+n)});pos+=n}
+ if(!moov)throw 0;
+ const root=boxes(moov,0,moov.length)[0];
+ const trak=boxes(moov,root.a,root.z).find(k=>{const h=k.t==='trak'&&kid(moov,k,'mdia','hdlr');return h&&tag4(moov,h.a+8)==='soun'});if(!trak)throw 0;
+ const tk=kid(moov,trak,'tkhd'),id=rd(moov,tk.a+(moov[tk.a]?20:12)),md=kid(moov,trak,'mdia','mdhd'),scale=rd(moov,md.a+(moov[md.a]?20:12));
+ const stbl=kid(moov,trak,'mdia','minf','stbl'),sd=kid(moov,stbl,'stsd'),stsd=moov.slice(sd.at,sd.z);
+ const off=[],size=[],dur=[];
+ const stsz=kid(moov,stbl,'stsz'),count=stsz?rd(moov,stsz.a+8):0;
+ if(count){
+  const same=rd(moov,stsz.a+4),stts=kid(moov,stbl,'stts'),stsc=kid(moov,stbl,'stsc'),co=kid(moov,stbl,'stco'),co64=kid(moov,stbl,'co64');
+  const durs=[];for(let i=0,p=stts.a+8;i<rd(moov,stts.a+4);i++,p+=8)for(let k=rd(moov,p);k>0;k--)durs.push(rd(moov,p+4));
+  const runs=[];for(let i=0,p=stsc.a+8;i<rd(moov,stsc.a+4);i++,p+=12)runs.push([rd(moov,p),rd(moov,p+4)]);
+  const c=co||co64,chunks=rd(moov,c.a+4);
+  for(let ch=1,r=0,n=0;ch<=chunks&&n<count;ch++){while(runs[r+1]&&runs[r+1][0]<=ch)r++;let o=co?rd(moov,c.a+8+(ch-1)*4):rd64(moov,c.a+8+(ch-1)*8);
+   for(let k=0;k<runs[r][1]&&n<count;k++,n++){const z=same||rd(moov,stsz.a+12+n*4);off.push(o);size.push(z);dur.push(durs[n]||0);o+=z}}
+ }
+ // archivos por fragmentos (frecuentes en descargas largas)
+ let dd=0,ds=0;const mvex=kid(moov,root,'mvex');
+ if(mvex)for(const x of boxes(moov,mvex.a,mvex.z))if(x.t==='trex'&&rd(moov,x.a+4)===id){dd=rd(moov,x.a+12);ds=rd(moov,x.a+16)}
+ for(const{pos,d}of moofs){const m=boxes(d,0,d.length)[0];
+  for(const traf of boxes(d,m.a,m.z).filter(k=>k.t==='traf')){
+   const h=kid(d,traf,'tfhd'),f=rd(d,h.a)&16777215;if(rd(d,h.a+4)!==id)continue;
+   let p=h.a+8,base=pos,xd=dd,xs=ds;if(f&1){base=rd64(d,p);p+=8}if(f&2)p+=4;if(f&8){xd=rd(d,p);p+=4}if(f&16){xs=rd(d,p);p+=4}
+   let o=base;
+   for(const run of boxes(d,traf.a,traf.z).filter(k=>k.t==='trun')){const g=rd(d,run.a)&16777215,n=rd(d,run.a+4);let q=run.a+8;
+    if(g&1){o=base+(rd(d,q)|0);q+=4}if(g&4)q+=4;
+    for(let i=0;i<n;i++){let t=xd,z=xs;if(g&256){t=rd(d,q);q+=4}if(g&512){z=rd(d,q);q+=4}if(g&1024)q+=4;if(g&2048)q+=4;off.push(o);size.push(z);dur.push(t);o+=z}}
+  }}
+ if(!off.length)throw 0;
+ return{scale,stsd,off,size,dur,end:dur.reduce((a,b)=>a+b,0)/scale};
+}
+async function mp4Index(data){
+ const key=data;let v=mp4Cache.get(key);if(v)return v;
+ const blob=data instanceof Blob?data:new Blob([data]);v={...await mp4Read(blob),blob};mp4Cache.set(key,v);return v;
+}
+function mbox(t,...parts){let n=8;for(const p of parts)n+=p.length;const o=new Uint8Array(n);new DataView(o.buffer).setUint32(0,n);for(let i=0;i<4;i++)o[4+i]=t.charCodeAt(i);let at=8;for(const p of parts){o.set(p,at);at+=p.length}return o}
+const w32=(...v)=>{const o=new Uint8Array(v.length*4),x=new DataView(o.buffer);v.forEach((n,i)=>x.setUint32(i*4,n>>>0));return o};
+const str=t=>Uint8Array.from(t,c=>c.charCodeAt(0));
+async function m4aCut(data,from,to){
+ const m=await mp4Index(data),n=m.off.length;let i=0,t=0;
+ while(i<n&&t<from*m.scale)t+=m.dur[i++];
+ const first=i;while(i<n&&t<to*m.scale)t+=m.dur[i++];
+ if(i<=first)return null;
+ const sizes=m.size.slice(first,i),durs=m.dur.slice(first,i),total=durs.reduce((a,b)=>a+b,0),ms=Math.round(total/m.scale*1000),runs=[];
+ for(const d of durs){const r=runs[runs.length-1];if(r&&r[1]===d)r[0]++;else runs.push([1,d])}
+ const matrix=w32(65536,0,0,0,65536,0,0,0,1073741824);
+ const ftyp=mbox('ftyp',str('M4A '),w32(0),str('M4A mp42isom'));
+ const moov=at=>mbox('moov',
+  mbox('mvhd',w32(0,0,0,1000,ms,65536,16777216,0,0),matrix,w32(0,0,0,0,0,0,2)),
+  mbox('trak',mbox('tkhd',w32(7,0,0,1,0,ms,0,0,0,16777216),matrix,w32(0,0)),
+   mbox('mdia',mbox('mdhd',w32(0,0,0,m.scale,total,0x55c40000)),mbox('hdlr',w32(0,0),str('soun'),w32(0,0,0),new Uint8Array(1)),
+    mbox('minf',mbox('smhd',w32(0,0)),mbox('dinf',mbox('dref',w32(0,1),mbox('url ',w32(1)))),
+     mbox('stbl',m.stsd,mbox('stts',w32(0,runs.length,...runs.flat())),mbox('stsc',w32(0,1,1,sizes.length,1)),mbox('stsz',w32(0,0,sizes.length),w32Array(sizes)),mbox('stco',w32(0,1,at)))))));
+ const head=moov(ftyp.length+moov(0).length+8),parts=[];let a=m.off[first],z=a;
+ for(let k=first;k<i;k++){if(m.off[k]!==z){parts.push(m.blob.slice(a,z));a=m.off[k]}z=m.off[k]+m.size[k]}
+ parts.push(m.blob.slice(a,z));
+ const bytes=sizes.reduce((x,y)=>x+y,0);
+ return new Blob([ftyp,head,w32(bytes+8),str('mdat'),...parts],{type:'audio/mp4'});
+}
+// listas largas de números sin pasar miles de argumentos a una función
+const w32Array=v=>{const o=new Uint8Array(v.length*4),x=new DataView(o.buffer);v.forEach((n,i)=>x.setUint32(i*4,n));return o};
+const isM4a=async a=>{if(isMp3(a)||!/mp4|m4a|m4b|aac/.test(a.type))return false;try{await mp4Index(a.data);return true}catch(e){return false}};
+
 // Otros formatos: se decodifica y se guarda como WAV (solo archivos moderados)
 async function wavCut(buf,from,to){
  const O=window.OfflineAudioContext||window.webkitOfflineAudioContext,o=new O(2,1,44100),b=await new Promise((ok,no)=>o.decodeAudioData(buf.slice(0),ok,no));
@@ -1140,7 +1216,7 @@ async function editor(s){
  $('segs').replaceChildren();$('ncut').value='';$('edn').textContent=s.title;$('cm').textContent='';$('cname').value=s.title+' (parte 1)';$('cut').src=E.url;$('pts').replaceChildren();$('ed').showModal();
  $('cut').onloadedmetadata=()=>{if($('cut').src!==E.url)return;E.to=$('cut').duration;points()};
  // la onda se calcula en segundo plano
- const job=E;$('wave').hidden=true;if(len(a.data)<(isMp3(a)?60e6:12e6))job.scan=analyseCut(a,job).then(v=>{if(v&&E===job){setWave(v);$('cm').textContent=''}return v}).catch(()=>null);
+ const job=E;$('wave').hidden=true;const big=await isM4a(a);if(E===job&&len(a.data)<(big?500e6:isMp3(a)?60e6:12e6))job.scan=analyseCut(a,job).then(v=>{if(v&&E===job){setWave(v);$('cm').textContent=''}return v}).catch(()=>null);
 }
 function drawWave(){
  const c=$('wave'),v=E&&E.wave;c.hidden=!v;if(!v)return;const d=Math.min(devicePixelRatio||1,2),W=c.clientWidth,H=90;c.width=W*d;c.height=H*d;const x=c.getContext('2d');x.scale(d,d);
@@ -1162,7 +1238,7 @@ function points(){
 async function makeCut(){
  if(E.to-E.from<1){$('cm').textContent='El fin debe estar al menos 1 segundo después del inicio.';return null}
  $('cm').textContent='Preparando…';
- try{let out;if(isMp3(E.a))out=mp3Cut(E.a.data,E.from,E.to);else{if(len(E.a.data)>25e6){$('cm').textContent='Este formato es demasiado grande para recortarlo aquí. Conviértelo a MP3.';return null}out=await wavCut(E.a.data,E.from,E.to)}
+ try{let out;if(isMp3(E.a))out=mp3Cut(E.a.data,E.from,E.to);else if(await isM4a(E.a))out=await m4aCut(E.a.data,E.from,E.to);else{if(len(E.a.data)>25e6){$('cm').textContent='Este formato es demasiado grande para recortarlo aquí. Conviértelo a MP3.';return null}out=await wavCut(E.a.data,E.from,E.to)}
   if(!out)throw 0;$('cm').textContent='';return out}catch(e){$('cm').textContent='No se pudo recortar este archivo.';return null}
 }
 // Marcar con lo que está sonando (si se oye el recorte, se vuelve al original)
@@ -1197,7 +1273,8 @@ async function analyseCut(a,job){
    for(let k=i;k<i+n;k++){const x=d[k];l+=.04*(x-l);m+=.35*(x-m);t+=x*x;lo+=l*l;mi+=(m-l)*(m-l);hi+=(x-m)*(x-m);if(x*prev<0)z++;prev=x}
    out.push([Math.sqrt(t/n),Math.sqrt(lo/n),Math.sqrt(mi/n),Math.sqrt(hi/n),z/n])}};
  if(isMp3(a))for(let t=0;t<14400;t+=60){const part=mp3Cut(a.data,t,t+60);if(!part)break;const last=!mp3Cut(a.data,t+60,t+61);await add(await part.arrayBuffer(),last?1e9:3000);if(E!==job)return null;$('cm').textContent='Analizando… minuto '+(t/60+1);if(last)break}
- else{if(len(a.data)>12e6)throw 0;await add(a.data.slice(0),1e9)}
+ else if(await isM4a(a)){const end=(await mp4Index(a.data)).end;for(let t=0;t<14400&&t<end;t+=60){const part=await m4aCut(a.data,t,t+60);if(!part)break;const last=t+61>=end;await add(await part.arrayBuffer(),last?1e9:3000);if(E!==job)return null;$('cm').textContent='Analizando… minuto '+(t/60+1);if(last)break}}
+ else{if(len(a.data)>12e6)throw 0;await add(a.data instanceof Blob?await a.data.arrayBuffer():a.data.slice(0),1e9)}
  return out;
 }
 function findCuts(f,count){
@@ -1229,7 +1306,7 @@ $('auto').onclick=async()=>{
   const all=el('button','pri','Guardar las marcadas');
   all.onclick=async()=>{all.disabled=true;let ok=0;for(const r of rows){if(!r.c.checked)continue;$('cm').textContent='Guardando '+(ok+1)+'…';E.from=r.from;E.to=r.to;const b=await makeCut();if(!b||!await store({data:await b.arrayBuffer(),type:b.type},r.name.value.trim()||base,job.s))break;r.c.checked=false;ok++;if(E!==job)return}$('cm').textContent='Guardadas '+ok+' canciones.';all.disabled=false};
   $('segs').replaceChildren(el('p','',soft?pts.length-1+' partes. Algunos cortes son por cambio de sonido: escúchalos.':pts.length-1+' canciones detectadas. Escúchalas antes de guardar.'),list,all);$('cm').textContent='';
- }catch(e){$('cm').textContent='No pude analizar este archivo. Si no es MP3, debe pesar menos de 12 MB.'}
+ }catch(e){$('cm').textContent='No pude analizar este archivo. Puedo analizar MP3 y M4A; otros formatos, solo si pesan menos de 12 MB.'}
  finally{btn.disabled=false}
 };
 
@@ -1305,7 +1382,22 @@ $('lren').onclick=async()=>{const old=group,p=ask(field('ln','Nuevo nombre'),fal
  const c=songs.filter(s=>(s.lists||[]).includes(old));for(const s of c){s.lists=[...new Set(s.lists.map(x=>x===old?n:x))];if(s.pos){s.pos[n]=s.pos[old];delete s.pos[old]}}group=n;render();save(c)};
 $('ldel').onclick=()=>{const b=$('ldel');if(b.textContent==='Borrar lista'){b.textContent='¿Seguro?';setTimeout(()=>b.textContent='Borrar lista',3000);return}
  b.textContent='Borrar lista';const c=songs.filter(s=>(s.lists||[]).includes(group));for(const s of c)s.lists=s.lists.filter(x=>x!==group);group=null;render();save(c)};
-$('bGenre').onclick=()=>bulk('genre');$('bList').onclick=()=>bulk('list');
+$('bGenre').onclick=()=>bulk('genre');$('bList').onclick=async()=>{
+ if(!newList)return bulk('list');
+ const chosen=songs.filter(s=>sel.has(s.id));if(!chosen.length){$('msg').textContent='Marca primero algunas canciones.';return}
+ for(const s of chosen)s.lists=[...new Set([...(s.lists||[]),newList])];
+ const name=newList;endNew();selecting=false;sel.clear();tab='list';group=name;render();await save(chosen);$('msg').textContent='Lista “'+name+'” guardada.';
+};
+// ---------- Nueva lista: nombre, marcar canciones y guardar ----------
+let newList='';
+function endNew(){newList='';$('bList').textContent='A lista'}
+$('nl').onclick=async()=>{
+ if(!songs.length){$('msg').textContent='Primero añade canciones.';return}
+ const p=ask(field('nn','Nombre de la lista'),false);if(!await p)return;const n=$('nn').value.trim();if(!n)return;
+ newList=n;selecting=true;sel.clear();tab='all';group=null;$('q').value='';render();count();
+ $('bList').textContent='✓ Guardar lista';$('msg').textContent='Marca las canciones de “'+n+'” y toca “Guardar lista”.';
+};
+$('bDone').addEventListener('click',endNew);
 // Apagado suave: baja el volumen en los últimos 30 s (en iPhone solo con los efectos activados)
 let fader;
 const loud=v=>{if(typeof N!=='undefined'&&N&&N.master)N.master.gain.value=v;au.volume=v};
