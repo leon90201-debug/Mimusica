@@ -158,6 +158,11 @@ h1,#head,dialog h2,dialog h3{cursor:pointer}
 #off{position:absolute;z-index:3;right:12px;top:calc(56px + env(safe-area-inset-top,0px));display:flex;gap:6px;align-items:center;color:#fff;font-size:12px}
 #off button{background:#0008;color:#fff;border-radius:999px;padding:6px 10px;font-size:12px}
 #vmsg{overflow-wrap:anywhere}
+#list li[data-id]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#list input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--acc)}
+#bulk:not([hidden]){position:fixed;z-index:6;left:0;right:0;max-width:600px;margin:0 auto;padding:10px 12px;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -8px 20px #0005}
+#bn{font-size:13px;color:var(--mut)}
+body:has(#bulk:not([hidden])) main{padding-bottom:300px}
 </style>
 </head><body>
 <main>
@@ -167,7 +172,7 @@ h1,#head,dialog h2,dialog h3{cursor:pointer}
 <div id="tabs"><button class="tab" data-t="all">Canciones</button><button class="tab" data-t="album">Álbumes</button><button class="tab" data-t="artist">Artistas</button><button class="tab" data-t="genre">Estilos</button><button class="tab" data-t="list">Listas</button></div>
 <button id="fold" hidden></button><section id="flow" aria-label="Carátulas" hidden></section>
 <div class="bar"><button id="back" hidden>‹ Volver</button><button id="all" class="pri">▶︎ Reproducir</button><button id="lren" hidden>Renombrar</button><button id="ldel" hidden>Borrar lista</button></div>
-<div class="bar" id="bulk" hidden><button id="bAll" class="tab">Todas</button><button id="bGenre" class="tab">Estilo</button><button id="bList" class="tab">A lista</button><button id="bDel" class="tab">Borrar</button><button id="bDone" class="pri">Listo</button></div>
+<div class="bar" id="bulk" hidden><button id="bAll" class="pri">✓ Seleccionar todas</button><span id="bn" role="status"></span><button id="bGenre" class="tab">Estilo</button><button id="bList" class="tab">A lista</button><button id="bDel" class="tab">Borrar</button><button id="bDone" class="pri">Listo</button></div>
 <h2 id="head" hidden></h2>
 <p id="msg" role="status"></p>
 <ul id="list"></ul>
@@ -214,7 +219,7 @@ h1,#head,dialog h2,dialog h3{cursor:pointer}
 <div class="bar"><button id="cprev" class="tab">▶︎ Escuchar recorte</button><button id="csave" class="pri">Guardar</button><button id="cend">Cerrar</button></div><p id="cm" role="status"></p></dialog>
 <div id="toast" role="status" hidden></div>
 <input id="extf" type="file" accept="audio/*" multiple hidden>
-<dialog id="xd"><h2>Memoria externa</h2><p id="xt"></p><p>¿Qué hago con esto?</p><form method="dialog" class="bar"><button class="pri" value="copy">Copiar al teléfono</button><button class="tab" value="play">Solo ahora, sin copiar</button><button value="">Cancelar</button></form></dialog>
+<dialog id="xd"><h2>Añadir música o video</h2><p id="xt"></p><p>¿Qué hago con esto?</p><form method="dialog" class="bar"><button class="pri" value="copy">Copiar al teléfono</button><button class="tab" value="play">Solo ahora, sin copiar</button><button value="">Cancelar</button></form></dialog>
 <dialog id="vd"><h2>Videos</h2><video id="vid" controls playsinline hidden></video><p id="vmsg" role="status"></p><div class="bar"><button class="pri" id="vadd">＋ Elegir videos</button></div><ul id="vl"></ul><form method="dialog"><button>Cerrar</button></form><input id="vf" type="file" accept="video/*,.mp4,.m4v,.mov,.webm,.mkv,.avi,.wmv,.flv,.3gp" multiple hidden></dialog>
 <audio id="au" preload="auto"></audio>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jsmediatags/3.9.5/jsmediatags.min.js"></script>
@@ -241,17 +246,18 @@ const view=()=>{const q=$('q').value,o=$('sort').value;
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 const save=async list=>{list=list.filter(s=>!s.temp);if(db&&list.length)try{await tx(['meta'],'readwrite',t=>{for(const s of list)t.objectStore('meta').put(s)})}catch(e){$('msg').textContent='No se pudo guardar el cambio.'}};
 function row(s){
- const li=el('li'),b=el('button','song'+(cur===s.id?' on':''));
- if(selecting){const c=el('input');c.type='checkbox';c.checked=sel.has(s.id);c.setAttribute('aria-label','Seleccionar '+s.title);c.onchange=()=>{c.checked?sel.add(s.id):sel.delete(s.id)};li.append(c)}
+ const li=el('li'),b=el('button','song'+(cur===s.id?' on':''));li.dataset.id=s.id;
+ if(selecting){const c=el('input');c.type='checkbox';c.checked=sel.has(s.id);c.setAttribute('aria-label','Seleccionar '+s.title);c.onchange=()=>{c.checked?sel.add(s.id):sel.delete(s.id);count()};li.append(c)}
  let art;if(s.art){art=el('img','art');art.src=s.art;art.alt=''}else art=el('span','art','♪');
  const t=el('span','t');t.append(el('div','',s.title),el('small','',(s.bad?'⚠️ No se pudo reproducir · ':'')+s.artist+' · '+(s.genre||'Sin estilo')));b.append(art,t);
- b.onclick=()=>{queue=view().map(x=>x.id);if(shuffle){cur=s.id;mix()}play(s.id)};
+ b.onclick=()=>{if(selecting){sel.has(s.id)?sel.delete(s.id):sel.add(s.id);const c=li.querySelector('input');if(c)c.checked=sel.has(s.id);count();return}queue=view().map(x=>x.id);if(shuffle){cur=s.id;mix()}play(s.id)};
  const f=el('button',s.fav?'on':'',s.fav?'♥':'♡');f.setAttribute('aria-label','Favorita');f.onclick=()=>{s.fav=!s.fav;render();save([s])};
  const m=el('button','','⋯');m.setAttribute('aria-label','Editar '+s.title);m.onclick=()=>edit(s);
  li.append(b,f,m);
  if(tab==='list'&&group!==null&&!selecting){const up=el('button','','↑');up.setAttribute('aria-label','Subir en la lista');up.onclick=()=>{const v=view(),i=v.indexOf(s);if(!i)return;[v[i-1],v[i]]=[v[i],v[i-1]];v.forEach((x,n)=>x.pos={...x.pos,[group]:n});render();save(v)};li.insertBefore(up,f)}
  return li}
 function render(){
+ if(window.dragging){window.late=true;return}
  const v=view(),groups=tab!=='all'&&group===null;
  if(typeof flow==='function'&&flowReady)flow();
  for(const b of $('tabs').children)b.classList.toggle('on',b.dataset.t===tab);
@@ -322,7 +328,7 @@ function step(d){
  const v=queue.filter(i=>songs.some(s=>s.id===i));if(!v.length)return;
  const i=v.indexOf(cur);play(v[i<0?0:(i+d+v.length)%v.length]);
 }
-$('add').onclick=()=>$('file').click();
+$('add').onclick=()=>$('extf').click();
 $('file').onchange=async e=>{
  const files=[...e.target.files];let i=0,failed=0,dups=0;const broken=[],added=[];$('msg').textContent='Comprobando…';await signAll();
  for(const f of files){
@@ -949,6 +955,34 @@ $('vf').onchange=async e=>{
   vlist.push(v);added.push(v)}
  vdraw();vplay(added[0].id);if(failed)$('vmsg').textContent='No hubo espacio para copiar '+failed+'. Se pueden ver ahora, sin guardar.';
 };
+
+// ---------- Selección: contador y dedo sostenido ----------
+function count(){const v=view();$('bn').textContent=sel.size+(sel.size===1?' elegida':' elegidas');$('bAll').textContent=v.length&&v.every(s=>sel.has(s.id))?'✕ Quitar todas':'✓ Seleccionar todas';$('bulk').style.bottom=document.querySelector('footer').offsetHeight+'px'}
+let hold=0,drag=null,eat=false,sx=0,sy=0,py=0,roll=0;
+// se marcan las filas existentes, sin redibujar, para no perder el gesto
+function marks_(){for(const li of $('list').querySelectorAll('li[data-id]')){let c=li.querySelector('input');if(!c){c=el('input');c.type='checkbox';const id=li.dataset.id;c.onchange=()=>{c.checked?sel.add(id):sel.delete(id);count()};li.prepend(c)}c.checked=sel.has(li.dataset.id)}count()}
+function sweep(){
+ const li=document.elementFromPoint(sx,py)?.closest('#list li[data-id]');if(!li||!drag)return;
+ const rows=drag.rows,i=rows.indexOf(li.dataset.id);if(i<0)return;const a=Math.min(i,drag.from),z=Math.max(i,drag.from);
+ rows.forEach((id,n)=>{const on=n>=a&&n<=z?drag.on:drag.before.has(id);on?sel.add(id):sel.delete(id)});marks_();
+}
+const endHold=()=>{clearTimeout(hold);clearInterval(roll);if(drag){drag=null;window.dragging=false;if(window.late){window.late=false;render();count()}eat=true;setTimeout(()=>eat=false,450)}};
+$('list').addEventListener('touchstart',e=>{
+ const li=e.target.closest('li[data-id]'),node=e.target;clearTimeout(hold);if(!li||e.touches.length>1||node.closest('input'))return;
+ sx=e.touches[0].clientX;sy=py=e.touches[0].clientY;
+ const move=ev=>{const t=ev.touches[0];py=t.clientY;if(drag){ev.preventDefault();sx=t.clientX;sweep()}else if(Math.hypot(t.clientX-sx,t.clientY-sy)>10)clearTimeout(hold)};
+ const up=ev=>{if(drag&&ev.cancelable)ev.preventDefault();endHold();node.removeEventListener('touchmove',move);node.removeEventListener('touchend',up);node.removeEventListener('touchcancel',up)};
+ node.addEventListener('touchmove',move,{passive:false});node.addEventListener('touchend',up,{passive:false});node.addEventListener('touchcancel',up);
+ hold=setTimeout(()=>{
+  if(!selecting){selecting=true;sel.clear();$('bulk').hidden=false}
+  const id=li.dataset.id,rows=[...$('list').querySelectorAll('li[data-id]')].map(x=>x.dataset.id),from=rows.indexOf(id);if(from<0)return;
+  drag={rows,from,on:!sel.has(id),before:new Set(sel)};window.dragging=true;drag.on?sel.add(id):sel.delete(id);marks_();navigator.vibrate?.(30);
+  // cerca del borde, la lista avanza sola
+  roll=setInterval(()=>{const d=py<90?-12:py>innerHeight-190?12:0;if(d){scrollBy(0,d);sweep()}},30);
+ },400);
+},{passive:true});
+$('list').addEventListener('click',e=>{if(eat){eat=false;e.stopPropagation();e.preventDefault()}},true);
+$('list').addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('online',()=>lookup(songs));
 
 // Archivos muy largos (popurrís, mezclas): se reproducen, pero no se analizan para no agotar la memoria
@@ -1185,10 +1219,10 @@ for(const b of $('tabs').children)b.onclick=()=>{tab=b.dataset.t;group=null;rend
 $('back').onclick=()=>{group=null;render()};
 $('sort').onchange=render;
 $('all').onclick=()=>{queue=view().map(s=>s.id);if(shuffle){cur=null;mix()}if(queue.length)play(queue[0])};
-$('sel').onclick=()=>{selecting=true;sel.clear();if(group===null)tab='all';render()};
+$('sel').onclick=()=>{selecting=true;sel.clear();if(group===null)tab='all';render();count()};
 $('menu').onclick=()=>$('mn').showModal();
 $('bDone').onclick=()=>{selecting=false;sel.clear();render()};
-$('bAll').onclick=()=>{view().forEach(s=>sel.add(s.id));render()};
+$('bAll').onclick=()=>{const v=view(),all=v.every(s=>sel.has(s.id));v.forEach(s=>all?sel.delete(s.id):sel.add(s.id));render();count()};
 $('bDel').onclick=()=>{const c=songs.filter(s=>sel.has(s.id)),b=$('bDel');if(!c.length)return;
  if(b.textContent==='Borrar'){b.textContent='¿Borrar '+c.length+'?';setTimeout(()=>b.textContent='Borrar',3000);return}
  b.textContent='Borrar';selecting=false;sel.clear();remove(c)};
