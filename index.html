@@ -163,10 +163,12 @@ h1,#head,dialog h2,dialog h3{cursor:pointer}
 #bulk:not([hidden]){position:fixed;z-index:6;left:0;right:0;max-width:600px;margin:0 auto;padding:10px 12px;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -8px 20px #0005}
 #bn{font-size:13px;color:var(--mut)}
 body:has(#bulk:not([hidden])) main{padding-bottom:300px}
+h1{white-space:nowrap;font-size:clamp(19px,6.2vw,27px)!important;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#fbtn,#vbtn,#find2,#menu{padding-inline:8px!important;min-width:0}
 </style>
 </head><body>
 <main>
-<div class="top"><h1>Mi música</h1><button id="vbtn" aria-label="Videos">🎬</button><button id="find2" aria-label="Buscar y descargar música">🔍</button><button id="add" class="pri" aria-label="Añadir canciones">+</button><button id="menu" aria-label="Menú">☰</button></div>
+<div class="top"><h1>Mi música</h1><button id="fbtn" aria-label="Abrir carpeta">📁</button><button id="vbtn" aria-label="Videos">🎬</button><button id="find2" aria-label="Buscar y descargar música">🔍</button><button id="add" class="pri" aria-label="Añadir canciones">+</button><button id="menu" aria-label="Menú">☰</button></div>
 <input type="file" id="file" multiple accept="audio/*,.mp3,.m4a,.aac,.wav,.flac" hidden>
 <input id="q" type="search" placeholder="Buscar canción, artista o álbum" aria-label="Buscar">
 <div id="tabs"><button class="tab" data-t="all">Canciones</button><button class="tab" data-t="album">Álbumes</button><button class="tab" data-t="artist">Artistas</button><button class="tab" data-t="genre">Estilos</button><button class="tab" data-t="list">Listas</button></div>
@@ -218,9 +220,9 @@ body:has(#bulk:not([hidden])) main{padding-bottom:300px}
 <canvas id="wave" aria-label="Forma de onda: arrastra para mover inicio y fin"></canvas><div id="pts"></div><label>Nombre del recorte<input id="cname" class="in" style="width:100%;box-sizing:border-box"></label>
 <div class="bar"><button id="cprev" class="tab">▶︎ Escuchar recorte</button><button id="csave" class="pri">Guardar</button><button id="cend">Cerrar</button></div><p id="cm" role="status"></p></dialog>
 <div id="toast" role="status" hidden></div>
-<input id="extf" type="file" accept="audio/*" multiple hidden>
+<input id="extf" type="file" multiple hidden>
 <dialog id="xd"><h2>Añadir música o video</h2><p id="xt"></p><p>¿Qué hago con esto?</p><form method="dialog" class="bar"><button class="pri" value="copy">Copiar al teléfono</button><button class="tab" value="play">Solo ahora, sin copiar</button><button value="">Cancelar</button></form></dialog>
-<dialog id="vd"><h2>Videos</h2><video id="vid" controls playsinline hidden></video><p id="vmsg" role="status"></p><div class="bar"><button class="pri" id="vadd">＋ Elegir videos</button></div><ul id="vl"></ul><form method="dialog"><button>Cerrar</button></form><input id="vf" type="file" accept="video/*,.mp4,.m4v,.mov,.webm,.mkv,.avi,.wmv,.flv,.3gp" multiple hidden></dialog>
+<dialog id="vd"><h2>Videos</h2><video id="vid" controls playsinline hidden></video><p id="vmsg" role="status"></p><div class="bar"><button class="pri" id="vadd">＋ Elegir videos</button></div><ul id="vl"></ul><form method="dialog"><button>Cerrar</button></form><input id="vf" type="file" multiple hidden></dialog>
 <audio id="au" preload="auto"></audio>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jsmediatags/3.9.5/jsmediatags.min.js"></script>
 <script>
@@ -256,6 +258,12 @@ function row(s){
  li.append(b,f,m);
  if(tab==='list'&&group!==null&&!selecting){const up=el('button','','↑');up.setAttribute('aria-label','Subir en la lista');up.onclick=()=>{const v=view(),i=v.indexOf(s);if(!i)return;[v[i-1],v[i]]=[v[i],v[i-1]];v.forEach((x,n)=>x.pos={...x.pos,[group]:n});render();save(v)};li.insertBefore(up,f)}
  return li}
+const STEP=80;let shown=STEP,listKey='';
+const tail=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))more_()},{rootMargin:'800px'});
+function sentinel(v){if(v.length<=shown)return;const li=el('li');li.id='tail';li.style.height='1px';$('list').append(li);tail.observe(li)}
+function more_(){const li=$('tail');if(!li)return;tail.disconnect();li.remove();const v=view();$('list').append(...v.slice(shown,shown+STEP).map(row));shown+=STEP;sentinel(v);if(typeof drag!=='undefined'&&drag)marks_()}
+// cambia solo la fila de una canción, sin redibujar toda la lista
+function refresh(s){const li=$('list').querySelector('li[data-id="'+s.id+'"]');if(tab!=='all'&&group===null)return render();if(window.dragging)return;if(li)li.replaceWith(row(s));if(!selecting&&typeof flow==='function'&&flowReady)flow()}
 function render(){
  if(window.dragging){window.late=true;return}
  const v=view(),groups=tab!=='all'&&group===null;
@@ -267,7 +275,8 @@ function render(){
   $('list').replaceChildren(...Object.keys(n).sort().map(k=>{const li=el('li'),b=el('button','song');const t=el('span','t');t.append(el('div','',k),el('small','',n[k]+(n[k]===1?' canción':' canciones')));const first=v.find(x=>x.art&&keys(x).includes(k));let pic=el('span','art','♫');if(first){pic=el('img','art');pic.src=first.art;pic.alt=''}b.append(pic,t);b.onclick=()=>{group=k;render()};li.append(b);return li}));
   $('msg').textContent=Object.keys(n).length?'':tab==='list'?'Aún no hay listas. Usa “Seleccionar” y luego “Añadir a lista”.':'Aún no hay canciones.';
  }else{
-  $('list').replaceChildren(...v.map(row));
+  const k=[tab,group,$('q').value,$('sort').value,onlyFav,noArt].join('|');if(k!==listKey){listKey=k;shown=STEP}
+  tail.disconnect();$('list').replaceChildren(...v.slice(0,shown).map(row));sentinel(v);
   $('msg').textContent=!songs.length?'Aún no hay canciones. Toca “Añadir canciones” y elígelas desde la app Archivos.':!v.length?'Sin resultados.':v.length+(v.length===1?' canción':' canciones');
  }
 }
@@ -280,7 +289,7 @@ async function remove(list){
  if(db)await tx(['meta','audio'],'readwrite',t=>{for(const i of ids){t.objectStore('meta').delete(i);t.objectStore('audio').delete(i)}});
  if(ids.has(cur)){au.pause();au.removeAttribute('src');cur=null;$('now').textContent='Nada en reproducción';$('who').textContent='';$('mini').hidden=true}render()}
 async function edit(s){
- const p=ask(field('eT','Título')+field('eA','Artista')+field('eG','Estilo',1)+field('eB','Álbum')+'<div id="eL"></div>'+field('eN','Nueva lista')+'<button type="button" id="find" class="pri">Buscar carátula</button><div id="found"></div><label>Letra (.lrc o .txt)<input type="file" id="lrc" accept=".lrc,.txt,text/plain"></label><button type="button" id="nxt" class="tab">Reproducir a continuación</button><button type="button" id="cutb" class="tab">✂️ Recortar</button><button type="button" id="lyb" class="tab">📝 Buscar letra</button>',true);
+ const p=ask(field('eT','Título')+field('eA','Artista')+field('eG','Estilo',1)+field('eB','Álbum')+'<div id="eL"></div>'+field('eN','Nueva lista')+'<button type="button" id="find" class="pri">Buscar carátula</button><div id="found"></div><label>Letra (.lrc o .txt)<input type="file" id="lrc"></label><button type="button" id="nxt" class="tab">Reproducir a continuación</button><button type="button" id="cutb" class="tab">✂️ Recortar</button><button type="button" id="lyb" class="tab">📝 Buscar letra</button>',true);
  $('nxt').onclick=()=>{if(!cur){queue=[s.id];play(s.id)}else if(s.id!==cur){queue=queue.filter(i=>i!==s.id);if(!queue.includes(cur))queue.unshift(cur);queue.splice(queue.indexOf(cur)+1,0,s.id);preload()}$('dlg').close()};
  $('find').onclick=()=>pick(s);
  $('lyb').onclick=async()=>{$('dlg').close();$('msg').textContent='Buscando letra…';s.lyr=0;const ok=await lyrics(s,true);$('msg').textContent=ok?'Letra guardada. Ábrela con “Letra” en Sonando ahora.':ok===false?'No encontré la letra de “'+s.title+'”.':'No se pudo conectar para buscar la letra.'};
@@ -344,7 +353,7 @@ $('file').onchange=async e=>{
  e.target.value='';render();if(broken.length)$('msg').textContent='No se pudo leer: '+broken.join(', ');else if(dups)$('msg').textContent='Añadidas '+added.length+'. Omití '+dups+(dups===1?' repetida.':' repetidas.');
  return added;if(failed)$('msg').textContent=failed+' canciones no se pudieron guardar; se perderán al cerrar.';
 };
-$('q').oninput=render;
+let qT;$('q').oninput=()=>{clearTimeout(qT);qT=setTimeout(render,150)};
 const toggle=(id,val)=>{$(id).classList.toggle('on',val);$(id).setAttribute('aria-pressed',val)};
 $('fav').onclick=()=>{onlyFav=!onlyFav;toggle('fav',onlyFav);render()};
 $('shuf').onclick=()=>{toggle('shuf',shuffle=!shuffle);if(shuffle)mix();preload()};
@@ -511,7 +520,7 @@ async function run(){
   catch(e){todo.delete(s);if(++down<3)continue;$('msg').textContent='Los catálogos no responden. Toca ☰ → Probar conexión.';return}
   down=0;
   if(hit){await applyHit(s,hit);done++}else miss++;
-  s.checked=4;todo.delete(s);await save([s]);if(!$('dlg').open)render();
+  s.checked=4;todo.delete(s);await save([s]);if(!$('dlg').open)refresh(s);
   await new Promise(r=>setTimeout(r,3200));
  }
  if(miss)$('msg').textContent=miss+' sin coincidencia. Toca ⋯ y “Buscar carátula”.';
@@ -975,7 +984,7 @@ $('list').addEventListener('touchstart',e=>{
  node.addEventListener('touchmove',move,{passive:false});node.addEventListener('touchend',up,{passive:false});node.addEventListener('touchcancel',up);
  hold=setTimeout(()=>{
   if(!selecting){selecting=true;sel.clear();$('bulk').hidden=false}
-  const id=li.dataset.id,rows=[...$('list').querySelectorAll('li[data-id]')].map(x=>x.dataset.id),from=rows.indexOf(id);if(from<0)return;
+  const id=li.dataset.id,rows=view().map(x=>x.id),from=rows.indexOf(id);if(from<0)return;
   drag={rows,from,on:!sel.has(id),before:new Set(sel)};window.dragging=true;drag.on?sel.add(id):sel.delete(id);marks_();navigator.vibrate?.(30);
   // cerca del borde, la lista avanza sola
   roll=setInterval(()=>{const d=py<90?-12:py>innerHeight-190?12:0;if(d){scrollBy(0,d);sweep()}},30);
@@ -983,6 +992,8 @@ $('list').addEventListener('touchstart',e=>{
 },{passive:true});
 $('list').addEventListener('click',e=>{if(eat){eat=false;e.stopPropagation();e.preventDefault()}},true);
 $('list').addEventListener('contextmenu',e=>e.preventDefault());
+
+$('fbtn').onclick=()=>$('folder').click();
 addEventListener('online',()=>lookup(songs));
 
 // Archivos muy largos (popurrís, mezclas): se reproducen, pero no se analizan para no agotar la memoria
@@ -1204,8 +1215,12 @@ async function external(files){
  if(!added.length){$('msg').textContent='No se pudo leer esa música.';return}
  queue=added.map(x=>x.id);await play(queue[0]);lookup(added);$('msg').textContent='Sonando sin copiar. Para guardarlas: ☰ → Copiar al teléfono.';
 }
-$('extf').onchange=e=>{const files=[...e.target.files];e.target.value='';if(files.length)external(files)};
-$('folder').onchange=e=>{const files=[...e.target.files].filter(f=>/\.(mp3|m4a|aac|wav|flac)$/i.test(f.name));e.target.value='';if(!files.length){$('msg').textContent='No encontré audio en esa carpeta.';return}external(files)};
+const MIME={mp3:'audio/mpeg',m4a:'audio/mp4',m4b:'audio/mp4',mp4:'audio/mp4',aac:'audio/aac',wav:'audio/wav',flac:'audio/flac',ogg:'audio/ogg',oga:'audio/ogg',opus:'audio/ogg',aif:'audio/aiff',aiff:'audio/aiff',caf:'audio/x-caf'};
+// deja solo la música (también de subcarpetas) y corrige el tipo si el iPhone no lo indica
+const onlyAudio=list=>list.flatMap(f=>{if(f.name.startsWith('.'))return[];const m=MIME[f.name.split('.').pop().toLowerCase()];if(f.type.startsWith('audio/'))return[f];return m?[new File([f],f.name,{type:m,lastModified:f.lastModified})]:[]});
+const picked=(e,empty)=>{const all=[...e.target.files];e.target.value='';if(!all.length)return;const files=onlyAudio(all);if(!files.length){$('msg').textContent=empty;return}external(files)};
+$('extf').onchange=e=>picked(e,'Ahí no encontré música. Los videos se añaden con 🎬.');
+$('folder').onchange=e=>picked(e,'No encontré música en esa carpeta.');
 $('keepx').onclick=async()=>{$('mn').close();let n=0,dup=0;const list=songs.filter(x=>x.temp);await signAll();
  for(const o of list){$('msg').textContent='Copiando '+(n+dup+1)+' de '+list.length+'…';
   try{const a=await readAudio(o.id);o.sig=o.sig||signature(a.data);if(songs.some(x=>!x.temp&&same(x,o))){dup++;continue}
