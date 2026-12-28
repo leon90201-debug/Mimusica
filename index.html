@@ -237,10 +237,16 @@ h1{white-space:nowrap;font-size:clamp(19px,6.2vw,27px)!important;min-width:0;ove
 const $=id=>document.getElementById(id),au=$('au');
 let db,songs=[],cur=null,url=null,onlyFav=false,shuffle=false,repeat=false,history_=[],req=0;
 const mem=new Map(),ext=new Map();
-const readAudio=async id=>{const f=ext.get(id);return f?{data:await f.arrayBuffer(),type:f.type||'audio/mpeg'}:tx(['audio'],'readonly',t=>t.objectStore('audio').get(id))};
+const readAudio=async id=>{const f=ext.get(id);if(f)return{data:await readData(f),type:f.type||'audio/mpeg'};
+ const a=await tx(['audio'],'readonly',t=>t.objectStore('audio').get(id));
+ if(a&&a.data instanceof Blob&&a.data.size<=40e6)try{return{...a,data:await a.data.arrayBuffer()}}catch(e){}
+ return a};
 const open=()=>new Promise((ok,no)=>{const r=indexedDB.open('musica',1);r.onupgradeneeded=()=>{r.result.createObjectStore('meta',{keyPath:'id'});r.result.createObjectStore('audio')};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 const tx=(stores,mode,fn)=>new Promise((ok,no)=>{const t=db.transaction(stores,mode),r=fn(t);t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>no(t.error)});
-const tags=f=>new Promise(ok=>{if(!window.jsmediatags)return ok({});jsmediatags.read(f,{onSuccess:t=>ok(t.tags),onError:()=>ok({})})});
+const tags=f=>new Promise(ok=>{if(!window.jsmediatags)return ok({});const t=setTimeout(()=>ok({}),6000),end=v=>{clearTimeout(t);ok(v||{})};try{jsmediatags.read(f,{onSuccess:x=>end(x.tags),onError:()=>end({})})}catch(e){end({})}});
+// los archivos grandes no se cargan en memoria: se guardan tal cual
+const len=d=>d.byteLength??d.size;
+async function readData(f){await f.slice(0,16).arrayBuffer();if(f.size>40e6)return f;try{return await f.arrayBuffer()}catch(e){return f}}
 function cover(p){if(!p||p.data.length>400000)return null;let s='';for(const b of p.data)s+=String.fromCharCode(b);return 'data:'+p.format+';base64,'+btoa(s)}
 const genre=g=>String(g||'').replace(/^\(\d+\)/,'').replace(/^\d+$/,'').trim();
 const fmt=s=>isFinite(s)?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'0:00';
@@ -352,14 +358,14 @@ $('file').onchange=async e=>{
   $('msg').textContent='Añadiendo '+(++i)+' de '+files.length+'…';
   try{
    const t=await tags(f),s={file:f.name,id:Date.now()+'-'+Math.random().toString(36).slice(2),title:t.title||f.name.replace(/\.[^.]+$/,''),artist:t.artist||'Artista desconocido',genre:genre(t.genre),album:t.album||'',track:parseInt(t.track)||0,lists:[],art:cover(t.picture),fav:false};
-   const a={data:await f.arrayBuffer(),type:f.type||'audio/mpeg'};
+   const a={data:await readData(f),type:f.type||'audio/mpeg'};
    s.sig=signature(a.data);if(songs.some(x=>same(x,s))){dups++;continue}
    try{if(!db)throw 0;await tx(['meta','audio'],'readwrite',x=>{x.objectStore('meta').put(s);x.objectStore('audio').put(a,s.id)})}catch(_){mem.set(s.id,a);failed++}
    songs.push(s);added.push(s);lookup([s]);
-  }catch(_){broken.push(f.name)}
+  }catch(_){broken.push(f.name+' ('+(_&&_.name||'error')+')')}
  }
- e.target.value='';render();if(broken.length)$('msg').textContent='No se pudo leer: '+broken.join(', ');else if(dups)$('msg').textContent='Añadidas '+added.length+'. Omití '+dups+(dups===1?' repetida.':' repetidas.');
- return added;if(failed)$('msg').textContent=failed+' canciones no se pudieron guardar; se perderán al cerrar.';
+ e.target.value='';render();if(broken.length)$('msg').textContent='No pude abrir: '+broken.join(', ')+'. Comprueba que esté descargado en el teléfono.';else if(dups)$('msg').textContent='Añadidas '+added.length+'. Omití '+dups+(dups===1?' repetida.':' repetidas.');
+ if(failed)$('msg').textContent=failed+(failed===1?' canción no se pudo guardar':' canciones no se pudieron guardar')+': quizá falta espacio. Sonará solo hasta cerrar la app.';return added;
 };
 let qT;$('q').oninput=()=>{clearTimeout(qT);qT=setTimeout(render,150)};
 const toggle=(id,val)=>{$(id).classList.toggle('on',val);$(id).setAttribute('aria-pressed',val)};
@@ -928,7 +934,7 @@ au.addEventListener('timeupdate',offBar);for(const id of ['open','npl','npw'])$(
 const mb=b=>b>1e9?(b/1e9).toFixed(1)+' GB':(b/1e6).toFixed(1)+' MB';
 $('space').onclick=async()=>{
  $('mn').close();$('msg').textContent='Calculando…';
- for(const x of songs){if(x.size||x.temp)continue;try{x.size=(await readAudio(x.id)).data.byteLength;await save([x])}catch(e){}}
+ for(const x of songs){if(x.size||x.temp)continue;try{x.size=len((await readAudio(x.id)).data);await save([x])}catch(e){}}
  const own=songs.filter(x=>!x.temp),music=own.reduce((t,x)=>t+(x.size||0),0),vids=(await vids_()).reduce((t,v)=>t+v.size,0);
  let q='';try{const e=await navigator.storage.estimate();if(e.quota)q='<p>El navegador permite hasta unos '+mb(e.quota)+'.</p>'}catch(e){}
  $('msg').textContent='';ask('<p><b>Espacio usado</b></p><p>Música: '+mb(music)+' ('+own.length+(own.length===1?' canción)<br>Videos: ':' canciones)<br>Videos: ')+mb(vids)+'</p>'+q+'<p>Las más pesadas:</p><ul id="big"></ul>',false,true);
@@ -1048,7 +1054,7 @@ $('np').addEventListener('touchend',e=>{
 addEventListener('online',()=>lookup(songs));
 
 // Archivos muy largos (popurrís, mezclas): se reproducen, pero no se analizan para no agotar la memoria
-const tooLong=a=>!a||a.data.byteLength>12e6;
+const tooLong=a=>!a||len(a.data)>12e6;
 let fails=0;
 function fail(){
  const s=songs.find(x=>x.id===cur);if(s){s.bad=true;save([s])}render();
@@ -1084,7 +1090,7 @@ function beat(t){
 }
 
 // Huella del audio: tamaño más una muestra de los bytes
-function signature(buf){const d=new Uint8Array(buf),step=Math.max(1,Math.floor(d.length/20000));let h=2166136261;for(let i=0;i<d.length;i+=step)h=Math.imul(h^d[i],16777619);return d.length+'-'+(h>>>0)}
+function signature(buf){if(buf instanceof Blob)return'B'+buf.size;const d=new Uint8Array(buf),step=Math.max(1,Math.floor(d.length/20000));let h=2166136261;for(let i=0;i<d.length;i+=step)h=Math.imul(h^d[i],16777619);return d.length+'-'+(h>>>0)}
 const low=t=>String(t||'').toLowerCase().replace(/\s+/g,' ').trim();
 const same=(a,b)=>(a.sig&&a.sig===b.sig)||(a.file&&low(a.file)===low(b.file))||(a.artist!=='Artista desconocido'&&low(a.artist)===low(b.artist)&&low(a.title)===low(b.title));
 async function signAll(){for(const s of songs){if(s.sig)continue;try{const a=mem.get(s.id)||await readAudio(s.id);s.sig=signature(a.data);await save([s])}catch(e){}}}
@@ -1126,14 +1132,15 @@ async function wavCut(buf,from,to){
 }
 let E=null;
 const stamp=t=>Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0');
-const isMp3=a=>{const d=new Uint8Array(a.data,0,3);return/mpeg|mp3/.test(a.type)||(d[0]===73&&d[1]===68&&d[2]===51)};
+const isMp3=a=>{const d=a.data instanceof Blob?[]:new Uint8Array(a.data,0,3);return/mpeg|mp3/.test(a.type)||(d[0]===73&&d[1]===68&&d[2]===51)};
 async function editor(s){
- au.pause();const a=mem.get(s.id)||await readAudio(s.id);
+ au.pause();let a=mem.get(s.id)||await readAudio(s.id);
+ if(a.data instanceof Blob&&isMp3(a))try{a={...a,data:await a.data.arrayBuffer()}}catch(e){$('msg').textContent='Este archivo es demasiado grande para recortarlo.';return}
  E={s,a,from:0,to:0,parts:0,url:URL.createObjectURL(new Blob([a.data],{type:a.type}))};
  $('segs').replaceChildren();$('ncut').value='';$('edn').textContent=s.title;$('cm').textContent='';$('cname').value=s.title+' (parte 1)';$('cut').src=E.url;$('pts').replaceChildren();$('ed').showModal();
  $('cut').onloadedmetadata=()=>{if($('cut').src!==E.url)return;E.to=$('cut').duration;points()};
  // la onda se calcula en segundo plano
- const job=E;$('wave').hidden=true;if(a.data.byteLength<(isMp3(a)?60e6:12e6))job.scan=analyseCut(a,job).then(v=>{if(v&&E===job){setWave(v);$('cm').textContent=''}return v}).catch(()=>null);
+ const job=E;$('wave').hidden=true;if(len(a.data)<(isMp3(a)?60e6:12e6))job.scan=analyseCut(a,job).then(v=>{if(v&&E===job){setWave(v);$('cm').textContent=''}return v}).catch(()=>null);
 }
 function drawWave(){
  const c=$('wave'),v=E&&E.wave;c.hidden=!v;if(!v)return;const d=Math.min(devicePixelRatio||1,2),W=c.clientWidth,H=90;c.width=W*d;c.height=H*d;const x=c.getContext('2d');x.scale(d,d);
@@ -1155,7 +1162,7 @@ function points(){
 async function makeCut(){
  if(E.to-E.from<1){$('cm').textContent='El fin debe estar al menos 1 segundo después del inicio.';return null}
  $('cm').textContent='Preparando…';
- try{let out;if(isMp3(E.a))out=mp3Cut(E.a.data,E.from,E.to);else{if(E.a.data.byteLength>25e6){$('cm').textContent='Este formato es demasiado grande para recortarlo aquí. Conviértelo a MP3.';return null}out=await wavCut(E.a.data,E.from,E.to)}
+ try{let out;if(isMp3(E.a))out=mp3Cut(E.a.data,E.from,E.to);else{if(len(E.a.data)>25e6){$('cm').textContent='Este formato es demasiado grande para recortarlo aquí. Conviértelo a MP3.';return null}out=await wavCut(E.a.data,E.from,E.to)}
   if(!out)throw 0;$('cm').textContent='';return out}catch(e){$('cm').textContent='No se pudo recortar este archivo.';return null}
 }
 // Marcar con lo que está sonando (si se oye el recorte, se vuelve al original)
@@ -1190,7 +1197,7 @@ async function analyseCut(a,job){
    for(let k=i;k<i+n;k++){const x=d[k];l+=.04*(x-l);m+=.35*(x-m);t+=x*x;lo+=l*l;mi+=(m-l)*(m-l);hi+=(x-m)*(x-m);if(x*prev<0)z++;prev=x}
    out.push([Math.sqrt(t/n),Math.sqrt(lo/n),Math.sqrt(mi/n),Math.sqrt(hi/n),z/n])}};
  if(isMp3(a))for(let t=0;t<14400;t+=60){const part=mp3Cut(a.data,t,t+60);if(!part)break;const last=!mp3Cut(a.data,t+60,t+61);await add(await part.arrayBuffer(),last?1e9:3000);if(E!==job)return null;$('cm').textContent='Analizando… minuto '+(t/60+1);if(last)break}
- else{if(a.data.byteLength>12e6)throw 0;await add(a.data.slice(0),1e9)}
+ else{if(len(a.data)>12e6)throw 0;await add(a.data.slice(0),1e9)}
  return out;
 }
 function findCuts(f,count){
