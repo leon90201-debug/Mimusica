@@ -172,6 +172,7 @@ h1{white-space:nowrap;font-size:clamp(19px,6.2vw,27px)!important;min-width:0;ove
 #npart,#npart0{width:60px;height:60px;border-radius:12px;flex:none;object-fit:cover;box-shadow:0 6px 18px #0009}
 #npart0{background:#ffffff22;font-size:26px;padding:0}
 #lw{bottom:calc(226px + env(safe-area-inset-bottom,0px))!important}
+#flow,#flow *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 </style>
 </head><body>
 <main>
@@ -691,7 +692,7 @@ function flow(){
  if(key!==flowKey){flowKey=key;f.replaceChildren(...items.map((s,n)=>{const b=el('button'),face=el('span','face');b.dataset.id=s.id;b.style.setProperty('--h',hueOf(s));face.style.animationDelay=(-n*.7)+'s';
    let pic;if(s.art){pic=el('img');pic.src=s.art;pic.alt='';pic.loading='lazy';tint(s)}else pic=el('i','','♪');
    face.append(pic);b.append(face,el('span','play','▶︎'),el('span','cap',s.title));b.setAttribute('aria-label','Reproducir '+s.title);
-   b.onclick=()=>{if(!b.classList.contains('mid')){b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});return}queue=items.map(x=>x.id);cur=s.id;if(shuffle)mix();play(s.id);zoom(b,s)};return b}));requestAnimationFrame(bend)}
+   b.onclick=e=>{if(!s.art&&!e.target.closest('.play')){b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});findCover(s,face.querySelector('i'));return}if(!b.classList.contains('mid')){b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});return}queue=items.map(x=>x.id);cur=s.id;if(shuffle)mix();play(s.id);zoom(b,s)};return b}));requestAnimationFrame(bend)}
  for(const b of f.children)b.classList.toggle('now',b.dataset.id===cur&&!au.paused);
 }
 // La carátula se expande y se disuelve en la galaxia
@@ -1008,7 +1009,10 @@ async function findCover(s,icon){
  if(!ok){$('msg').textContent='No pude conectar. Revisa internet.';return}
  if(hit){await applyHit(s,hit,true);s.checked=4;await save([s]);
   if(s.art){$('msg').textContent='Carátula encontrada.';render();if(s.id===cur){$('now').textContent=s.title;$('who').textContent=s.artist;footerArt()}return}}
- // sin coincidencia segura: se muestran opciones para elegir
+ // coincidencia por título: se pone solo la imagen, sin tocar el nombre ni el artista
+ const all=norm([s.title,s.file].map(clean).join(' ')),near=list.find(r=>r.art&&has(all,norm(r.title)));
+ if(near){const pic=await picture(near.art);if(pic){s.art=pic;s.hue=undefined;s.checked=4;await save([s]);render();if(s.id===cur)footerArt();$('msg').textContent='Puse la carátula de “'+near.title+'” de '+near.artist+'. Si no es, ⋯ → Buscar carátula.';return}}
+ // sin ninguna parecida: se muestran opciones para elegir
  $('msg').textContent=list.length?'Elige la carátula correcta.':'No encontré carátula. Corrige título o artista.';
  edit(s);setTimeout(()=>$('find')&&$('find').click(),60);
 }
