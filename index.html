@@ -225,12 +225,19 @@ main{padding-bottom:calc(var(--foot,230px) + 24px)}
 #zoomi{width:min(100vw,62vh)!important}#zoomb.big #zoomi{width:250%!important}#zoomb:not(.big){touch-action:none;align-items:flex-end}#zoomly{margin-top:10px!important;margin-bottom:auto!important}
 #ls ul{list-style:none;padding:0;margin:8px 0}#ls li{display:block}#ls .song{display:block;width:100%;text-align:left;padding:8px 0;border-bottom:1px solid var(--line)}
 #ls small,#ls em{display:block;color:var(--mut)}#ls em{color:var(--acc);font-style:normal;font-size:13px;overflow-wrap:anywhere}#lsget{margin-bottom:8px}
+h1[hidden]{display:none!important}.top #q{flex:1;min-width:0;width:auto;margin:0;height:44px;padding-block:0;font-size:16px}
+.top{margin-bottom:8px}
+#seek{margin-left:auto!important;margin-right:auto!important}
+@media (max-height:500px){footer{padding-top:4px!important;padding-bottom:calc(4px + env(safe-area-inset-bottom,0px))!important}
+.mini img,.mini #mini0{width:30px!important;height:30px!important}.mini{margin-bottom:0!important;min-height:0}
+#seek{height:16px!important}#extra button{min-height:32px!important}#extra small{display:none}
+footer .ctl button{min-height:40px!important}footer #play{height:44px!important;width:44px!important;min-height:44px!important;padding:0!important}}
+#form>.bar{position:sticky;bottom:0;background:var(--card);padding:8px 0;margin-bottom:0;z-index:2}
 </style>
 </head><body>
 <main>
-<div class="top"><h1>Mi música</h1><button id="fbtn" hidden></button><button id="vbtn" hidden></button><button id="find2" aria-label="Buscar y descargar música">🔍</button><button id="add" class="pri" aria-label="Añadir canciones">+</button><button id="menu" aria-label="Menú">☰</button></div>
+<div class="top"><h1 hidden>Mi música</h1><input id="q" type="search" placeholder="Buscar" aria-label="Buscar canción, artista o álbum"><button id="fbtn" hidden></button><button id="vbtn" hidden></button><button id="find2" aria-label="Buscar en internet o en el teléfono">🔍</button><button id="add" class="pri" aria-label="Añadir canciones">+</button><button id="menu" aria-label="Menú">☰</button></div>
 <input type="file" id="file" multiple accept="audio/*,.mp3,.m4a,.aac,.wav,.flac" hidden>
-<input id="q" type="search" placeholder="Buscar canción, artista o álbum" aria-label="Buscar">
 <div id="tabs"><button class="tab" data-t="all">Canciones</button><button class="tab" data-t="album">Álbumes</button><button class="tab" data-t="artist">Artistas</button><button class="tab" data-t="genre">Estilos</button><button class="tab" data-t="list">Listas</button></div>
 <div id="infobar"><button id="infob" aria-expanded="false" aria-controls="info">ⓘ Detalles</button><button id="fold" hidden></button></div><div id="info" hidden></div><section id="flow" aria-label="Carátulas" hidden></section>
 <div class="bar"><button id="back" hidden>‹ Volver</button><button id="all" class="pri">▶︎ Reproducir</button><button id="nl" class="pri" hidden>＋ Nueva lista</button><button id="lren" hidden>Renombrar</button><button id="ldel" hidden>Borrar lista</button></div>
@@ -425,7 +432,9 @@ $('file').onchange=async e=>{
   }catch(_){broken.push(f.name+' ('+(_&&_.name||'error')+')')}
  }
  e.target.value='';render();if(broken.length)$('msg').textContent='No pude abrir: '+broken.join(', ')+'. Comprueba que esté descargado en el teléfono.';else if(dups)$('msg').textContent='Añadidas '+added.length+'. Omití '+dups+(dups===1?' repetida.':' repetidas.');
- if(failed)$('msg').textContent=failed+(failed===1?' canción no se pudo guardar':' canciones no se pudieron guardar')+': quizá falta espacio. Sonará solo hasta cerrar la app.';return added;
+ if(failed)$('msg').textContent=failed+(failed===1?' canción no se pudo guardar':' canciones no se pudieron guardar')+': quizá falta espacio. Sonará solo hasta cerrar la app.';
+ if(failed)ask('<h3>⚠️ No se guardaron '+failed+(failed===1?' canción':' canciones')+'</h3><p>Puede que no quede espacio. Sonarán solo hasta cerrar la app. Libera espacio en el teléfono y añádelas otra vez.</p>',false,true);
+ return added;
 };
 let qT;$('q').oninput=()=>{clearTimeout(qT);qT=setTimeout(render,150)};
 const toggle=(id,val)=>{$(id).classList.toggle('on',val);$(id).setAttribute('aria-pressed',val)};
@@ -769,7 +778,8 @@ function bend(){const f=$('flow'),all=f.children;if(!all.length||!all[0].offsetW
  if(best===undefined)return;all[best].classList.add('mid');for(let i=best-1;i<=best+1;i++)all[i]&&all[i].classList.add('near')}
 let bending=0;$('flow').onscroll=()=>{if(!bending)bending=requestAnimationFrame(()=>{bending=0;bend()})};
 function flow(){
- const f=$('flow'),show=tab==='all'&&!selecting&&!$('q').value&&!onlyFav&&!noArt&&songs.length>0;$('fold').hidden=!show;const shut=pref('fold')==='1';$('fold').textContent=shut?'▸ Mostrar carátulas':'▾ Ocultar carátulas';f.hidden=!show||shut;if(f.hidden){flowKey='';return}
+ const f=$('flow'),show=tab==='all'&&!selecting&&!$('q').value&&!onlyFav&&!noArt&&songs.length>0;$('fold').hidden=!show;const shut=pref('fold')==='1';$('fold').textContent=shut?'▸ Mostrar carátulas':'▾ Ocultar carátulas';f.hidden=!show||shut;if(f.hidden)return;
+ requestAnimationFrame(bend);
  const recent=[...songs].filter(s=>s.last).sort((a,b)=>b.last-a.last).slice(0,8),newest=[...songs].sort((a,b)=>b.id.localeCompare(a.id));
  const items=[...new Set([...recent,...newest])];
  const key=songs.length+items.map(s=>s.id).sort().join()+items.map(s=>(s.art?1:0)+s.title).join();
@@ -1246,16 +1256,16 @@ const outside=(d,e)=>{const r=d.getBoundingClientRect();return e.clientX<r.left|
 let downOut=null; // el toque debe empezar y terminar fuera (así no se cierra al arrastrar un control)
 document.addEventListener('pointerdown',e=>{const d=e.target;downOut=d.tagName==='DIALOG'&&outside(d,e)?d:null;
  if(!$('info').hidden&&!e.target.closest('#info,#infobar,dialog'))infoOpen(false)},true);
-document.addEventListener('click',e=>{const d=e.target;if(d===downOut&&d.open&&outside(d,e))d.close('');downOut=null});
+document.addEventListener('click',e=>{const d=e.target;if(d===downOut&&d.open&&outside(d,e)){if(d===$('dlg')&&dirty)$('msg').textContent='Tienes cambios sin guardar. Toca Guardar o Cancelar.';else d.close('')}downOut=null});
 
 // ---------- un solo juego de iconos ----------
 const svg=(d,fill)=>'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="'+(fill?'currentColor':'none')+'" stroke="currentColor" stroke-width="'+(fill?1:1.8)+'" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>';
-const ICONS={search:svg('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>'),plus:svg('<path d="M12 5v14M5 12h14"/>'),menu:svg('<path d="M4 7h16M4 12h16M4 17h16"/>'),
+const ICONS={search:svg('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>'),globe:svg('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3 3 14 0 17M12 3.5c-3 3-3 14 0 17"/>'),plus:svg('<path d="M12 5v14M5 12h14"/>'),menu:svg('<path d="M4 7h16M4 12h16M4 17h16"/>'),
  play:svg('<path d="M8 5.5v13l10.5-6.5z"/>',1),pause:svg('<path d="M7.5 5h3v14h-3zM13.5 5h3v14h-3z"/>',1),prev:svg('<path d="M18 6v12l-9-6zM6 6h2v12H6z"/>',1),next:svg('<path d="M6 6v12l9-6zM16 6h2v12h-2z"/>',1),
  shuf:svg('<path d="M3 7h4l9 10h5M3 17h4l9-10h5M18 4l3 3-3 3M18 14l3 3-3 3"/>'),rep:svg('<path d="M17 3l3 3-3 3M20 6H8a4 4 0 0 0-4 4v1M7 21l-3-3 3-3M4 18h12a4 4 0 0 0 4-4v-1"/>'),
  mic:svg('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>'),eq:svg('<path d="M6 4v16M12 4v16M18 4v16M3.5 9h5M9.5 15h5M15.5 8h5"/>'),vol:svg('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>')};
 const put=(b,k)=>{if(b)b.insertAdjacentHTML('afterbegin',ICONS[k])};
-for(const[id,k] of [['find2','search'],['add','plus'],['menu','menu'],['shuf','shuf'],['rep','rep']]){$(id).textContent='';put($(id),k)}
+for(const[id,k] of [['find2','globe'],['add','plus'],['menu','menu'],['shuf','shuf'],['rep','rep']]){$(id).textContent='';put($(id),k)}
 for(const[id,k] of [['kar','mic'],['fxb','eq'],['volb','vol']]){const b=$(id);for(const n of [...b.childNodes])if(n.nodeType===3)n.remove();put(b,k)}
 // ▶︎ / ❚❚ se siguen escribiendo como texto en varios sitios: se cambian por el icono
 const GLYPH={'▶︎':'play','❚❚':'pause','⏮︎':'prev','⏭︎':'next'};
@@ -1340,6 +1350,14 @@ $('lsb').insertAdjacentHTML('afterbegin',ICONS.search);
 let lsT;$('lsq').oninput=()=>{clearTimeout(lsT);lsT=setTimeout(lyrFind,200)};
 $('lsb').onclick=()=>{$('ls').showModal();lyrFind()};
 $('lsget').onclick=()=>{$('ls').close();pend('lyr')};
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t=all]');if(b&&$('q').value){$('q').value='';render()}if(b)scrollTo(0,0)});
+
+// ---------- pantalla bloqueada: estado y barra de avance ----------
+if('mediaSession'in navigator){const sync2=()=>{try{navigator.mediaSession.playbackState=au.paused?'paused':'playing';
+ if(isFinite(au.duration)&&au.duration>0)navigator.mediaSession.setPositionState({duration:au.duration,playbackRate:au.playbackRate||1,position:Math.min(au.currentTime,au.duration)})}catch(e){}};
+ for(const ev of ['play','pause','loadedmetadata','seeked','ratechange'])au.addEventListener(ev,sync2)}
+// ---------- editor: tocar fuera no descarta lo escrito ----------
+let dirty=false;$('dlg').addEventListener('input',()=>dirty=true);$('dlg').addEventListener('close',()=>dirty=false);
 addEventListener('online',()=>lookup(songs));
 
 // Archivos muy largos (popurrís, mezclas): se reproducen, pero no se analizan para no agotar la memoria
