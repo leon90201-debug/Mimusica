@@ -175,6 +175,22 @@ h1{white-space:nowrap;font-size:clamp(19px,6.2vw,27px)!important;min-width:0;ove
 #flow,#flow *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #tabs .tab{flex:1 1 auto;padding:0 6px;font-size:13px;min-width:0}
 [data-skin=ele] #tabs .tab{font-size:10px;letter-spacing:.08em}
+#extra{display:flex;justify-content:space-between;align-items:center}
+#extra button{width:20%;display:flex;flex-direction:column;align-items:center;line-height:1.15;font-size:17px;padding:2px 0;min-height:36px}
+#extra button small{font-size:9px;letter-spacing:.04em;color:var(--mut)}
+#extra button:first-child{margin-left:20%}#extra button:last-child{margin-right:20%}
+#extra button{margin:0}#fxb{margin-left:20%!important}#volb{margin-right:20%!important}
+#kar.on{background:var(--acc);color:var(--on);border-radius:12px}#kar.on small{color:var(--on)}
+#extra{position:relative}#volbar{position:absolute;z-index:8;right:12px;width:min(250px,75vw);transform:translateY(calc(-100% - 6px));display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);box-shadow:0 8px 24px #0006}#volbar[hidden]{display:none}#volbar input{flex:1}#volv{font-size:12px;width:38px;text-align:right}
+#vol{-webkit-appearance:none;appearance:none;height:24px;background:transparent}
+#vol::-webkit-slider-runnable-track{height:5px;border-radius:5px;background:linear-gradient(90deg,var(--acc) var(--p,100%),color-mix(in srgb,var(--mut) 32%,transparent) var(--p,100%))}
+#vol::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-6.5px;border-radius:50%;background:var(--acc);box-shadow:0 1px 5px #0007}
+main{padding-bottom:calc(var(--foot,230px) + 24px)}
+#skinsel,#skins button{display:flex!important;flex-direction:row!important;align-items:center;gap:12px;width:100%;text-align:left!important;min-height:46px!important;padding:5px 10px!important;border-radius:12px!important;background:var(--card)!important;color:var(--fg)!important;font-size:15px!important;font-weight:500!important;border:1px solid var(--line)!important;box-shadow:none!important}
+#skinsel span,#skins span{flex:1}
+#skins{display:flex!important;flex-direction:column;gap:4px;margin-top:4px}#skins[hidden]{display:none!important}
+#skins button[aria-pressed=true]{border-color:var(--acc)!important}#skins button[aria-pressed=true]::after{content:"✓";color:var(--acc)}
+.sw{width:52px;height:32px;flex:none;border-radius:8px;display:grid;place-items:center;font-style:normal;font-size:15px;box-shadow:inset 0 0 0 1px #8886}
 </style>
 </head><body>
 <main>
@@ -193,6 +209,8 @@ h1{white-space:nowrap;font-size:clamp(19px,6.2vw,27px)!important;min-width:0;ove
 <div class="mini" id="open" role="button" tabindex="0" aria-label="Abrir Sonando ahora"><img id="mini" alt="" hidden><span id="mini0" role="button" tabindex="0" aria-label="Buscar carátula" hidden>♪</span><div class="t"><div id="now">Nada en reproducción</div><small id="who"></small><div id="fl" aria-live="off"></div></div></div>
 <input type="range" id="seek" value="0" min="0" max="1000" aria-label="Posición">
 <div class="row" style="justify-content:space-between"><small id="cur">0:00</small><small id="dur">0:00</small></div>
+<div id="volbar" hidden><span aria-hidden="true">🔈</span><input type="range" id="vol" min="0" max="100" value="100" aria-label="Volumen"><span id="volv">100%</span></div>
+<div id="extra"><button id="fxb" aria-label="Efectos de sonido">🎚<small>Efectos</small></button><button id="kar" aria-pressed="false">🎤<small>Karaoke</small></button><button id="volb" aria-label="Volumen" aria-expanded="false">🔊<small>Volumen</small></button></div>
 <div class="row ctl"><button id="shuf" aria-label="Aleatorio" aria-pressed="false">⇄</button><button id="prev" aria-label="Anterior">⏮︎</button><button id="play" class="pri" aria-label="Reproducir">▶︎</button><button id="next" aria-label="Siguiente">⏭︎</button><button id="rep" aria-label="Repetir una" aria-pressed="false">↻</button></div>
 </footer>
 <dialog id="dlg"><form method="dialog" id="form"><div id="fields"></div><div class="bar"><button class="pri" value="ok">Guardar</button><button value="no" formnovalidate>Cancelar</button><button type="button" id="del">Quitar canción</button></div></form></dialog>
@@ -216,7 +234,7 @@ h1{white-space:nowrap;font-size:clamp(19px,6.2vw,27px)!important;min-width:0;ove
 <dialog id="md"><h2>Copia de seguridad</h2><p>Guarda estilos, listas, favoritas y carátulas. No incluye el audio.</p>
 <button id="exp1" class="pri">Guardar copia</button> <button id="imp1">Restaurar copia</button><input type="file" id="impf" accept=".json,application/json" hidden><p id="bm" role="status"></p><form method="dialog"><button>Cerrar</button></form></dialog>
 <dialog id="mn"><form method="dialog" class="menu">
-<h3>Apariencia</h3><div id="skins" role="group" aria-label="Skin"></div><label hidden>Skin <select id="skin"><option value="">Clásico</option><option value="fut">Futurista</option><option value="rock">Rockola retro</option><option value="synth">Retrofuturo</option><option value="ele">Elegance</option><option value="glass">Cristal</option></select></label>
+<h3>Apariencia</h3><button type="button" id="skinsel" aria-expanded="false" aria-controls="skins"></button><div id="skins" role="group" aria-label="Skin" hidden></div><label hidden>Skin <select id="skin"><option value="">Clásico</option><option value="fut">Futurista</option><option value="rock">Rockola retro</option><option value="synth">Retrofuturo</option><option value="ele">Elegance</option><option value="glass">Cristal</option></select></label>
 <h3>Biblioteca</h3><button id="fav" aria-pressed="false">♡ Solo favoritas</button><button id="sel">Seleccionar canciones</button><label>Ordenar <select id="sort"><option value="new">Recientes</option><option value="title">Título</option><option value="artist">Artista</option><option value="plays">Más escuchadas</option></select></label><button id="noart">Canciones sin carátula</button><button id="keepx" hidden></button><button id="space">Espacio usado</button><button id="retry">Reintentar carátulas</button><button id="alll">⬇︎ Descargar todas las letras</button><button id="dedupe">Quitar canciones repetidas</button>
 <h3>Sonido</h3><button id="eq">🎚 Ecualizador y efectos</button><label>Apagar <select id="sleep"><option value="0">Nunca</option><option value="15">En 15 min</option><option value="30">En 30 min</option><option value="60">En 60 min</option></select></label>
 <h3>Herramientas</h3><button id="more">Copia de seguridad</button><button id="test">Probar conexión</button>
@@ -397,6 +415,18 @@ constructor(){super();this.env=0}
 process([i],[o],p){if(!i.length)return true;const th=p.th[0],ra=p.ra[0],up=Math.exp(-1/(sampleRate*.005)),dn=Math.exp(-1/(sampleRate*.15));
 for(let n=0;n<o[0].length;n++){let x=0;for(const c of i)x=Math.max(x,Math.abs(c[n]));this.env=x+(this.env-x)*(x>this.env?up:dn);
 const d=20*Math.log10(this.env+1e-9),g=d<th?Math.pow(10,Math.max(-40,(d-th)*(ra-1))/20):1;for(let c=0;c<o.length;c++)o[c][n]=(i[c]||i[0])[n]*g}return true}})`;
+// Karaoke: la voz principal suele estar en el centro. Se resta izquierda menos derecha y se conservan los graves
+let kar=false,userVol=1;try{const v=+localStorage.getItem('vol');if(v>0&&v<=1)userVol=v}catch(e){}
+function karaokeGraph(c,input,output){
+ const G=v=>{const g=c.createGain();g.gain.value=v;return g},F=(type,f)=>{const b=c.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=.7;return b};
+ const sp=c.createChannelSplitter(2),side=G(1),mid=G(1),l=G(1),r=G(-1),ml=G(.5),mr=G(.5),mg=c.createChannelMerger(2),sum=G(1);
+ input.connect(sp);sp.connect(l,0);sp.connect(r,1);l.connect(side);r.connect(side);sp.connect(ml,0);sp.connect(mr,1);ml.connect(mid);mr.connect(mid);
+ // lados sin graves + graves del centro + un poco de brillo (platillos)
+ const h1=F('highpass',160),h2=F('highpass',160),sg=G(1.1),b1=F('lowpass',150),b2=F('lowpass',150),t1=F('highpass',9000),t2=F('highpass',9000),tg=G(.5);
+ side.connect(h1);h1.connect(h2);h2.connect(sg);sg.connect(sum);mid.connect(b1);b1.connect(b2);b2.connect(sum);mid.connect(t1);t1.connect(t2);t2.connect(tg);tg.connect(sum);
+ sum.connect(mg,0,0);sum.connect(mg,0,1);mg.connect(output);
+ return side;
+}
 function build(){
  if(ac){if(ac.state!=='running')ac.resume();return}
  const C=window.AudioContext||window.webkitAudioContext;if(!C||!fx.on)return;
@@ -405,7 +435,8 @@ function build(){
  const auto=G(),pre=G(),bands=HZ.map((f,i)=>{const b=ac.createBiquadFilter();b.type=i===0?'lowshelf':i===9?'highshelf':'peaking';b.frequency.value=f;b.Q.value=1.4;return b});
  const eqOut=G(),exIn=G(),exOut=G(),comp=ac.createDynamicsCompressor(),mk=G(),dyn=G(),st=G();
  st.channelCount=2;st.channelCountMode='explicit';
- let n=src;for(const x of [auto,pre,...bands,eqOut]){n.connect(x);n=x}
+ const kin=G(),kout=G(),kdry=G(),kwet=G();kin.channelCount=2;kin.channelCountMode='explicit';src.connect(kin);kin.connect(kdry);kdry.connect(kout);kwet.connect(kout);const side=karaokeGraph(ac,kin,kwet),kan=ac.createAnalyser();side.connect(kan);
+ let n=kout;for(const x of [auto,pre,...bands,eqOut]){n.connect(x);n=x}
  eqOut.connect(exIn);exIn.connect(exOut);
  const sp=ac.createChannelSplitter(2),mg=ac.createChannelMerger(2),m=[G(),G(),G(),G()];
  st.connect(sp);sp.connect(m[0],0);sp.connect(m[1],1);sp.connect(m[2],0);sp.connect(m[3],1);
@@ -418,7 +449,7 @@ function build(){
  for(const c of [0,1]){const d=ir.getChannelData(c);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3)}
  conv.buffer=ir;mg2.connect(conv);conv.connect(wet);wet.connect(bus);
  const lim=ac.createDynamicsCompressor(),an=ac.createAnalyser();an.fftSize=128;const master=G();an.connect(master);master.connect(ac.destination);
- N={master,auto,pre,bands,eqOut,exIn,exOut,comp,mk,dyn,st,m,vol,cf,wet,bus,lim,an};
+ N={kdry,kwet,kan,master,auto,pre,bands,eqOut,exIn,exOut,comp,mk,dyn,st,m,vol,cf,wet,bus,lim,an};
  apply();level();draw();
  if(ac.audioWorklet){const u=URL.createObjectURL(new Blob([EXP],{type:'text/javascript'}));
   ac.audioWorklet.addModule(u).then(()=>{N.ex=new AudioWorkletNode(ac,'expander',{outputChannelCount:[2],channelCount:2,channelCountMode:'explicit'});apply()}).catch(()=>$('fxm').textContent='El expansor no está disponible aquí.')}
@@ -427,6 +458,7 @@ function apply(){
  try{localStorage.setItem('fx2',JSON.stringify(fx))}catch(e){}
  au.preservesPitch=au.webkitPreservesPitch=true;au.defaultPlaybackRate=au.playbackRate=fx.speed/100;
  if(!N)return;const on=fx.on,t=ac.currentTime,set=(p,v)=>p.setTargetAtTime(v,t,.02);
+ set(N.kdry.gain,kar?0:1);set(N.kwet.gain,kar?1:0);au.volume=1;set(N.master.gain,userVol);
  N.bands.forEach((b,i)=>set(b.gain,on?fx.g[i]:0));
  set(N.pre.gain,on?db2(fx.pre-(fx.lim?0:Math.max(0,...fx.g))):1);
  set(N.auto.gain,on&&fx.norm?db2(lvl):1);
@@ -870,8 +902,13 @@ $('sphone').onclick=()=>{$('sd').close();$('file').click()};
 
 // ---------- Selector de skins ----------
 const LOOKS=[['','Clásico','#f2f4f8','#3b4cd8'],['ele','Elegance','#0b0b0c','#cdb47e'],['glass','Cristal','linear-gradient(135deg,#7b4dff,#ff5fa2,#18c8ff)','#fff'],['fut','Futurista','#05070d','#6ee7ff'],['rock','Rockola','linear-gradient(#4a2412,#140a06)','#d9a441'],['synth','Retrofuturo','linear-gradient(#1d0740,#c4286f)','#fff']];
-const marks=()=>{for(const b of $('skins').children)b.setAttribute('aria-pressed',b.dataset.k===(document.documentElement.dataset.skin||''))};
-$('skins').replaceChildren(...LOOKS.map(([k,n,bg,fg])=>{const b=el('button','',n);b.type='button';b.dataset.k=k;b.style.background=bg;b.style.color=fg;b.onclick=()=>{setSkin(k);marks()};return b}));marks();
+const sample=(bg,fg)=>{const i=el('i','sw','♪');i.style.background=bg;i.style.color=fg;return i};
+const skinOpen=on=>{$('skins').hidden=!on;$('skinsel').setAttribute('aria-expanded',on)};
+const marks=()=>{const k=document.documentElement.dataset.skin||'',[,n,bg,fg]=LOOKS.find(l=>l[0]===k)||LOOKS[0];
+ $('skinsel').replaceChildren(sample(bg,fg),el('span','','Skin: '+n),el('b','','▾'));
+ for(const b of $('skins').children)b.setAttribute('aria-pressed',b.dataset.k===k)};
+$('skins').replaceChildren(...LOOKS.map(([k,n,bg,fg])=>{const b=el('button');b.type='button';b.dataset.k=k;b.append(sample(bg,fg),el('span','',n));b.onclick=()=>{setSkin(k);marks();skinOpen(false)};return b}));
+$('skinsel').onclick=()=>skinOpen($('skins').hidden);$('menu').addEventListener('click',()=>skinOpen(false));marks();
 // ---------- Avisos que no se pierden ----------
 let toastT;
 new MutationObserver(()=>{const m=$('msg').textContent;if(!m||/^\d+ canci|^Aún no|^Sin resultados/.test(m))return;$('toast').textContent=m;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,/…$/.test(m)?2500:6000)}).observe($('msg'),{childList:true,characterData:true,subtree:true});
@@ -1053,6 +1090,38 @@ $('np').addEventListener('touchend',e=>{
  if(e.cancelable)e.preventDefault();step(dx<0?1:-1);
  $('nph').animate?.([{transform:'translateX('+(dx<0?70:-70)+'px)',opacity:0},{transform:'none',opacity:1}],{duration:350,easing:'ease-out'});
 },{passive:false});
+
+// ---------- Efectos, karaoke y volumen en la barra de abajo ----------
+const volFree=(()=>{try{au.volume=.5;const ok=au.volume===.5;au.volume=1;return ok}catch(e){return false}})();
+function engine(){ // el karaoke (y el volumen en iPhone) necesitan el motor de efectos
+ const was=fx.on;fx.on=true;build();if(!ac){fx.on=was;return false}paint();apply();if(!was)level();return true}
+$('fxb').onclick=()=>$('fxd').showModal();
+let karT;
+function karShow(){$('kar').setAttribute('aria-pressed',kar);$('kar').classList.toggle('on',kar)}
+$('kar').onclick=()=>{
+ kar=!kar;if(kar&&!engine()){kar=false;karShow();$('msg').textContent='Este teléfono no permite el karaoke.';return}
+ karShow();apply();clearTimeout(karT);
+ if(kar){$('msg').textContent='Karaoke activado. Con la pantalla bloqueada podría detenerse.';karT=setTimeout(monoCheck,3500)}else $('msg').textContent='Karaoke desactivado.';
+};
+function monoCheck(){
+ if(!kar||!N||au.paused)return;const d=new Float32Array(N.kan.fftSize);N.kan.getFloatTimeDomainData(d);
+ if(Math.sqrt(d.reduce((t,v)=>t+v*v,0)/d.length)<.002)$('msg').textContent='Esta canción parece mono: en ella no puedo separar la voz.';
+}
+au.addEventListener('loadstart',()=>{if(kar){clearTimeout(karT);karT=setTimeout(monoCheck,5000)}});
+const volShow=()=>{$('vol').value=Math.round(userVol*100);$('volv').textContent=Math.round(userVol*100)+'%';$('vol').style.setProperty('--p',userVol*100+'%')};
+let volT;
+const volOpen=on=>{clearTimeout(volT);$('volbar').hidden=!on;$('volb').setAttribute('aria-expanded',on);if(on){volShow();volT=setTimeout(()=>volOpen(false),4000)}};
+$('volb').onclick=()=>volOpen($('volbar').hidden);
+document.addEventListener('pointerdown',e=>{if(!$('volbar').hidden&&!e.target.closest('#volbar,#volb'))volOpen(false)},true);
+for(const ev of ['pointerdown','input'])$('volbar').addEventListener(ev,()=>{clearTimeout(volT);volT=setTimeout(()=>volOpen(false),4000)});
+$('vol').oninput=()=>{
+ userVol=$('vol').value/100;try{localStorage.setItem('vol',userVol||1)}catch(e){}volShow();
+ if(N)apply();else if(volFree)au.volume=userVol;else if(userVol<1&&engine())$('msg').textContent='Para el volumen activé los efectos. También sirven los botones del iPhone.';
+};
+if(volFree)au.volume=userVol;else if(!fx.on)userVol=1;
+volShow();
+// deja sitio a la barra de abajo, sea cual sea su altura
+new ResizeObserver(()=>document.documentElement.style.setProperty('--foot',document.querySelector('footer').offsetHeight+'px')).observe(document.querySelector('footer'));
 addEventListener('online',()=>lookup(songs));
 
 // Archivos muy largos (popurrís, mezclas): se reproducen, pero no se analizan para no agotar la memoria
@@ -1400,7 +1469,7 @@ $('nl').onclick=async()=>{
 $('bDone').addEventListener('click',endNew);
 // Apagado suave: baja el volumen en los últimos 30 s (en iPhone solo con los efectos activados)
 let fader;
-const loud=v=>{if(typeof N!=='undefined'&&N&&N.master)N.master.gain.value=v;au.volume=v};
+const loud=v=>{if(typeof N!=='undefined'&&N&&N.master){N.master.gain.value=v*userVol;au.volume=1}else au.volume=v*userVol};
 function fadeOut(){const t0=Date.now();clearInterval(fader);fader=setInterval(()=>{const k=1-(Date.now()-t0)/30000;if(k>0)return loud(k*k);clearInterval(fader);au.pause();loud(1);$('sleep').value='0'},250)}
 $('sleep').onchange=e=>{clearTimeout(timer);clearInterval(fader);loud(1);const m=+e.target.value;if(m)timer=setTimeout(fadeOut,m*60000-30000)};
 async function backfill(){for(const s of songs){if(s.album!==undefined&&s.genre!==undefined)continue;try{const a=await readAudio(s.id);const g=await tags(new Blob([a.data],{type:a.type}));s.genre=s.genre??genre(g.genre);s.album=g.album||'';s.track=parseInt(g.track)||0;await save([s])}catch(e){}}render()}
