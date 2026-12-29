@@ -218,6 +218,13 @@ main{padding-bottom:calc(var(--foot,230px) + 24px)}
 #info h4 button{font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--acc);padding:4px 0;min-height:32px}
 #pd ul{list-style:none;padding:0;margin:8px 0}#pd li{display:block}#pd .song{width:100%;text-align:left;display:block;padding:8px 0;border-bottom:1px solid var(--line)}
 #pd small{display:block;color:var(--mut);white-space:normal;overflow-wrap:anywhere}#pd .song div{overflow-wrap:anywhere}#pdgo{width:100%}
+#flow{--cv:min(172px,45vw);padding:6px calc(50% - var(--cv)/2) 30px!important;margin-top:0!important;margin-bottom:0!important}
+#flow button{width:var(--cv)!important;height:var(--cv)!important}
+#infobar{margin-bottom:-4px}#infobar button{padding-top:2px;padding-bottom:2px}
+#zoomly{flex:none;min-height:3.2em;margin:0 16px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:21px;font-weight:600;line-height:1.3}
+#zoomi{width:min(100vw,62vh)!important}#zoomb.big #zoomi{width:250%!important}#zoomb:not(.big){touch-action:none;align-items:flex-end}#zoomly{margin-top:10px!important;margin-bottom:auto!important}
+#ls ul{list-style:none;padding:0;margin:8px 0}#ls li{display:block}#ls .song{display:block;width:100%;text-align:left;padding:8px 0;border-bottom:1px solid var(--line)}
+#ls small,#ls em{display:block;color:var(--mut)}#ls em{color:var(--acc);font-style:normal;font-size:13px;overflow-wrap:anywhere}#lsget{margin-bottom:8px}
 </style>
 </head><body>
 <main>
@@ -237,7 +244,7 @@ main{padding-bottom:calc(var(--foot,230px) + 24px)}
 <input type="range" id="seek" value="0" min="0" max="1000" aria-label="Posición">
 <div class="row" style="justify-content:space-between"><small id="cur">0:00</small><small id="dur">0:00</small></div>
 <div id="volbar" hidden><span aria-hidden="true">🔈</span><input type="range" id="vol" min="0" max="100" value="100" aria-label="Volumen"><span id="volv">100%</span></div>
-<div id="extra"><button id="kar" aria-pressed="false">🎤<small>Karaoke</small></button><button id="fxb" aria-label="Efectos de sonido">🎚<small>Efectos</small></button><button id="volb" aria-label="Volumen" aria-expanded="false">🔊<small>Volumen</small></button></div>
+<div id="extra"><button id="kar" aria-pressed="false">🎤<small>Karaoke</small></button><button id="fxb" aria-label="Efectos de sonido">🎚<small>Efectos</small></button><button id="volb" aria-label="Volumen" aria-expanded="false">🔊<small>Volumen</small></button><button id="lsb" aria-label="Buscar en las letras"><small>Letras</small></button></div>
 <div class="row ctl"><button id="shuf" aria-label="Aleatorio" aria-pressed="false">⇄</button><button id="prev" aria-label="Anterior">⏮︎</button><button id="play" class="pri" aria-label="Reproducir">▶︎</button><button id="next" aria-label="Siguiente">⏭︎</button><button id="rep" aria-label="Repetir una" aria-pressed="false">↻</button></div>
 </footer>
 <dialog id="dlg"><form method="dialog" id="form"><div id="fields"></div><div class="bar"><button class="pri" value="ok">Guardar</button><button value="no" formnovalidate>Cancelar</button><button type="button" id="del">Quitar canción</button></div></form></dialog>
@@ -257,8 +264,9 @@ main{padding-bottom:calc(var(--foot,230px) + 24px)}
 <div class="npb" style="bottom:env(safe-area-inset-bottom,0px)"><div id="nph"><img id="npart" alt="Carátula" hidden><button id="npart0" aria-label="Buscar carátula" hidden>♪</button><div><div id="npt"></div><div id="npa"></div></div></div>
 <input type="range" id="nps" min="0" max="1000" value="0" aria-label="Posición"><div class="times"><span id="npc">0:00</span><span id="npd">0:00</span></div>
 <div class="row ctl" style="justify-content:space-around"><button class="big" data-p="prev" aria-label="Anterior">⏮︎</button><button class="big" data-p="play" id="npp" aria-label="Reproducir o pausar">▶︎</button><button class="big" data-p="next" aria-label="Siguiente">⏭︎</button></div></div></dialog>
-<dialog id="zoom" aria-label="Carátula ampliada"><button type="button" id="zoomx" aria-label="Cerrar">✕</button><div id="zoomb"><img id="zoomi" alt="Carátula ampliada"></div><p id="zoomt"></p></dialog>
+<dialog id="zoom" aria-label="Carátula ampliada"><button type="button" id="zoomx" aria-label="Cerrar">✕</button><div id="zoomb"><img id="zoomi" alt="Carátula ampliada"></div><p id="zoomly" aria-live="off"></p><p id="zoomt"></p></dialog>
 <dialog id="pd" aria-labelledby="pdh"><h2 id="pdh"></h2><p id="pdm" role="status"></p><button type="button" id="pdgo" class="pri" hidden></button><ul id="pdl"></ul><form method="dialog"><button>Cerrar</button></form></dialog>
+<dialog id="ls" aria-labelledby="lsh"><h2 id="lsh">Buscar en las letras</h2><input id="lsq" type="search" class="in" placeholder="Palabras de la canción" aria-label="Palabras de la canción" autocomplete="off"><p id="lsm" role="status"></p><ul id="lsl"></ul><button type="button" id="lsget" class="tab" hidden></button><form method="dialog"><button>Cerrar</button></form></dialog>
 <dialog id="qd"><h2 id="qh" role="button" tabindex="0" title="Cerrar">A continuación <small>⌄ toca para cerrar</small></h2><ul id="ql"></ul><form method="dialog"><button class="pri">Cerrar</button></form></dialog>
 <dialog id="md"><h2>Copia de seguridad</h2><p>Guarda estilos, listas, favoritas y carátulas. No incluye el audio.</p>
 <button id="exp1" class="pri">Guardar copia</button> <button id="imp1">Restaurar copia</button><input type="file" id="impf" accept=".json,application/json" hidden><p id="bm" role="status"></p><form method="dialog"><button>Cerrar</button></form></dialog>
@@ -750,21 +758,24 @@ function tint(s){if(s.hue!==undefined||!s.art||s.tinting)return;s.tinting=true;c
   for(let p=0;p<d.length;p+=4){const r=d[p],g=d[p+1],b=d[p+2],w=Math.max(r,g,b)-Math.min(r,g,b),h=Math.atan2(1.732*(g-b),2*r-g-b);X+=Math.cos(h)*w;Y+=Math.sin(h)*w}
   s.hue=Math.round((Math.atan2(Y,X)*180/Math.PI+360)%360);delete s.tinting;save([s]);const f=document.querySelector('#flow [data-id="'+s.id+'"]');if(f)f.style.setProperty('--h',s.hue)}catch(e){}};i.src=s.art}
 let flowKey='';
-function bend(){const f=$('flow'),c=f.scrollLeft+f.clientWidth/2;let best,near=1e9;
- for(const b of f.children){const d=(b.offsetLeft-f.offsetLeft+b.offsetWidth/2-c)/170,k=Math.max(-1.6,Math.min(1.6,d));
-  b.style.transform='rotateY('+(-k*38)+'deg) translateZ('+(-Math.abs(k)*110)+'px) scale('+(1.04-Math.min(Math.abs(k),1)*.1)+')';b.style.zIndex=100-Math.round(Math.abs(d)*10);
-  if(Math.abs(d)<near){near=Math.abs(d);best=b}}
- const all=[...f.children],m=all.indexOf(best);all.forEach((b,i)=>{b.classList.toggle('mid',i===m);b.classList.toggle('near',Math.abs(i-m)<2)})}
+function bend(){const f=$('flow'),all=f.children;if(!all.length||!all[0].offsetWidth)return;
+ // solo se calculan y dibujan las carátulas cercanas: así no importa cuántas haya
+ const c=f.scrollLeft+f.clientWidth/2,w=all[0].offsetWidth,at=Math.round(f.scrollLeft/(w+4));let best,near=1e9;
+ for(const b of f.querySelectorAll('.mid,.near'))b.classList.remove('mid','near');
+ for(let i=Math.max(0,at-7);i<Math.min(all.length,at+8);i++){const b=all[i];if(b.fill)b.fill();
+  const d=(b.offsetLeft-f.offsetLeft+w/2-c)/w,k=Math.max(-1.6,Math.min(1.6,d));
+  b.style.transform='rotateY('+(-k*38)+'deg) translateZ('+(-Math.abs(k)*110)+'px) scale('+(1.04-Math.min(Math.abs(k),1)*.1)+')';b.style.zIndex=100-Math.min(99,Math.round(Math.abs(d)*10));
+  if(Math.abs(d)<near){near=Math.abs(d);best=i}}
+ if(best===undefined)return;all[best].classList.add('mid');for(let i=best-1;i<=best+1;i++)all[i]&&all[i].classList.add('near')}
 let bending=0;$('flow').onscroll=()=>{if(!bending)bending=requestAnimationFrame(()=>{bending=0;bend()})};
 function flow(){
  const f=$('flow'),show=tab==='all'&&!selecting&&!$('q').value&&!onlyFav&&!noArt&&songs.length>0;$('fold').hidden=!show;const shut=pref('fold')==='1';$('fold').textContent=shut?'▸ Mostrar carátulas':'▾ Ocultar carátulas';f.hidden=!show||shut;if(f.hidden){flowKey='';return}
  const recent=[...songs].filter(s=>s.last).sort((a,b)=>b.last-a.last).slice(0,8),newest=[...songs].sort((a,b)=>b.id.localeCompare(a.id));
- let items=[...new Set([...recent,...newest])].slice(0,16);
+ const items=[...new Set([...recent,...newest])];
  const key=songs.length+items.map(s=>s.id).sort().join()+items.map(s=>(s.art?1:0)+s.title).join();
- if(key!==flowKey){flowKey=key;f.replaceChildren(...items.map((s,n)=>{const b=el('button'),face=el('span','face');b.dataset.id=s.id;b.style.setProperty('--h',hueOf(s));face.style.animationDelay=(-n*.7)+'s';
-   let pic;if(s.art){pic=el('img');pic.src=s.art;pic.alt='';pic.loading='lazy';tint(s)}else pic=el('i','','♪');
-   face.append(pic);b.append(face,el('span','play','▶︎'),el('span','cap',s.title));b.setAttribute('aria-label','Reproducir '+s.title);
-   b.onclick=e=>{if(!s.art&&!e.target.closest('.play')){b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});findCover(s,face.querySelector('i'));return}if(!b.classList.contains('mid')){b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});return}queue=items.map(x=>x.id);cur=s.id;if(shuffle)mix();play(s.id);zoom(b,s)};return b}));requestAnimationFrame(bend)}
+ if(key!==flowKey){flowKey=key;const keep=f.scrollLeft;f.replaceChildren(...items.map((s,n)=>{const b=el('button'),face=el('span','face');b.dataset.id=s.id;b.style.setProperty('--h',hueOf(s));face.style.animationDelay=(-n*.7)+'s';
+   b.fill=()=>{b.fill=null;let pic;if(s.art){pic=el('img');pic.src=s.art;pic.alt='';tint(s)}else pic=el('i','','♪');face.append(pic)};b.append(face,el('span','play','▶︎'),el('span','cap',s.title));b.setAttribute('aria-label','Reproducir '+s.title);
+   b.onclick=e=>{if(!s.art&&!e.target.closest('.play')){b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});findCover(s,face.querySelector('i'));return}if(!b.classList.contains('mid')){b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});return}queue=items.map(x=>x.id);cur=s.id;if(shuffle)mix();play(s.id);zoom(b,s)};return b}));f.scrollLeft=keep;requestAnimationFrame(bend)}
  for(const b of f.children)b.classList.toggle('now',b.dataset.id===cur&&!au.paused);
 }
 // La carátula se expande y se disuelve en la galaxia
@@ -1254,8 +1265,19 @@ for(const b of [$('play'),$('npp'),$('prev'),$('next'),...document.querySelector
 // ---------- carátula ampliada ----------
 const zoomSet=(on,fx=.5,fy=.5)=>{const b=$('zoomb');b.classList.toggle('big',on);if(on)requestAnimationFrame(()=>{b.scrollLeft=fx*b.scrollWidth-b.clientWidth/2;b.scrollTop=fy*b.scrollHeight-b.clientHeight/2})};
 $('npart').setAttribute('role','button');$('npart').setAttribute('aria-label','Ampliar carátula');$('npart').tabIndex=0;
-$('npart').onclick=$('npart').onkeydown=e=>{if(e.key&&e.key!=='Enter')return;$('zoomi').src=$('npart').src;$('zoomt').textContent=$('npt').textContent+' · toca la imagen para ver detalles';zoomSet(false);$('zoom').showModal()};
-$('zoomi').onclick=e=>{const r=e.target.getBoundingClientRect();zoomSet(!$('zoomb').classList.contains('big'),(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)};
+const NOART='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="500" height="500"><rect width="500" height="500" fill="#1d1d28"/><text x="250" y="320" font-size="200" fill="#8a8aa5" text-anchor="middle">♪</text></svg>');
+let zoomId=null,zx=null,zy=0,zSwiped=0;
+function zoomDraw(){if(!$('zoom').open)return;const x=songs.find(q=>q.id===cur);if(!x)return;const src=x.art||NOART;
+ if($('zoomi').getAttribute('src')!==src)$('zoomi').src=src;
+ if(zoomId!==cur){zoomId=cur;zoomSet(false)}
+ $('zoomt').textContent=x.title+' · '+x.artist;
+ const t=x.lyrics?lineNow():'';if($('zoomly').textContent!==t)$('zoomly').textContent=t}
+for(const ev of ['timeupdate','loadstart','loadedmetadata','seeked','play'])au.addEventListener(ev,()=>setTimeout(zoomDraw));
+$('npart').onclick=$('npart').onkeydown=e=>{if(e.key&&e.key!=='Enter')return;zoomId=cur;zoomSet(false);$('zoom').showModal();zoomDraw()};
+$('zoomb').addEventListener('touchstart',e=>{zx=e.touches.length===1&&!$('zoomb').classList.contains('big')?e.touches[0].clientX:null;zy=e.touches[0].clientY},{passive:true});
+$('zoomb').addEventListener('touchend',e=>{if(zx===null)return;const t=e.changedTouches[0],dx=t.clientX-zx,dy=t.clientY-zy;zx=null;
+ if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){zSwiped=Date.now();step(dx<0?1:-1);setTimeout(zoomDraw,80)}},{passive:true});
+$('zoomi').onclick=e=>{if(Date.now()-zSwiped<400)return;const r=e.target.getBoundingClientRect();zoomSet(!$('zoomb').classList.contains('big'),(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)};
 $('zoomx').onclick=()=>$('zoom').close();
 $('zoom').onclick=e=>{if(e.target===$('zoom')||e.target===$('zoomb'))$('zoom').close()};
 
@@ -1294,6 +1316,30 @@ async function pend(kind){
  if(!$('pd').open)$('pd').showModal();
 }
 $('pd').addEventListener('close',()=>pendRun++);
+
+// ---------- buscar palabras en las letras ----------
+const flat=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const lyrLines=t=>String(t).split(/\r?\n/).map(l=>{const m=l.match(/^\s*\[(\d+):(\d+(?:\.\d+)?)\]/);return{at:m?+m[1]*60+ +m[2]:null,text:l.replace(/\[[^\]]*\]/g,'').trim()}}).filter(l=>l.text);
+function playAt(id,at,ids){queue=ids;const x=songs.find(q=>q.id===id),go=()=>{if(at!==null&&cur===id){au.currentTime=Math.max(0,at-(x.off||0)-.3);au.play().catch(()=>{})}};
+ if(cur===id&&au.src){go();au.play().catch(()=>{})}else{au.addEventListener('loadedmetadata',go,{once:true});play(id)}}
+function lyrFind(){
+ const q=flat($('lsq').value),ul=$('lsl'),have=songs.filter(x=>x.lyrics),miss=songs.length-have.length;
+ $('lsget').hidden=!miss;$('lsget').textContent='Buscar las letras que faltan ('+miss+')';
+ ul.replaceChildren();if(q.length<2){$('lsm').textContent='Hay '+have.length+(have.length===1?' canción':' canciones')+' con letra guardada.';return}
+ const words=q.split(' '),hits=[];
+ for(const x of have){const L=lyrLines(x.lyrics),exact=L.find(l=>flat(l.text).includes(q));
+  if(exact)hits.push({x,l:exact,score:0});
+  else{const all=flat(L.map(l=>l.text).join(' '));if(words.every(w=>all.includes(w)))hits.push({x,l:L.find(l=>words.some(w=>flat(l.text).includes(w))),score:1})}}
+ hits.sort((a,b)=>a.score-b.score);
+ $('lsm').textContent=hits.length?hits.length+(hits.length===1?' canción':' canciones')+(hits.length>60?' (muestro 60)':''):'No encontré esas palabras en las letras guardadas.';
+ ul.append(...hits.slice(0,60).map(h=>{const li=el('li'),b=el('button','song'),t=el('span','t');b.type='button';
+  t.append(el('div','',h.x.title),el('small','',h.x.artist),el('em','','“'+(h.l?h.l.text:'')+'”'));b.append(t);
+  b.onclick=()=>{$('ls').close();playAt(h.x.id,h.l?h.l.at:null,hits.map(z=>z.x.id))};li.append(b);return li}));
+}
+$('lsb').insertAdjacentHTML('afterbegin',ICONS.search);
+let lsT;$('lsq').oninput=()=>{clearTimeout(lsT);lsT=setTimeout(lyrFind,200)};
+$('lsb').onclick=()=>{$('ls').showModal();lyrFind()};
+$('lsget').onclick=()=>{$('ls').close();pend('lyr')};
 addEventListener('online',()=>lookup(songs));
 
 // Archivos muy largos (popurrís, mezclas): se reproducen, pero no se analizan para no agotar la memoria
