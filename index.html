@@ -328,6 +328,7 @@ html[data-skin=rock]::before,html[data-skin=rock]::after{width:11px;box-shadow:0
 .zface li{border:0!important;padding:0;background:none;display:list-item;min-height:0;box-shadow:none}.zface small{color:#c9c9d4}
 .opt{display:flex;gap:10px;align-items:center;min-height:40px}.opt input{width:22px;height:22px;flex:none;accent-color:var(--acc)}#xfs{width:100%;accent-color:var(--acc)}#ttl2{list-style:none;padding:0;margin:8px 0;max-height:45vh;overflow:auto}#ttl2 li{display:flex;gap:10px;align-items:center;padding:6px 0}#ttl2 li div{flex:1;min-width:0}#ttl2 small{display:block;overflow-wrap:anywhere;opacity:.65;text-decoration:line-through}#ttl2 .in{width:100%;box-sizing:border-box}
 .face{position:relative}.face img.turn{position:absolute;inset:0;z-index:1}#npart{box-shadow:0 0 0 1px #fff5,0 8px 20px #000b}
+#zbar>div{display:flex;gap:10px}#zmag{min-width:0!important}#zvb{color:#fff;font-size:14px;min-height:44px}#zinfo dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:14px}#zinfo dt{opacity:.55}#zinfo dd{margin:0;overflow-wrap:anywhere}#zinfo h5{margin:14px 0 4px;font-size:14px}.zvid{align-self:flex-start;border:1px solid #fff6;border-radius:999px;padding:8px 18px;color:#fff;margin:4px 0}#ytp{aspect-ratio:16/9;width:100%;background:#000;border-radius:10px;overflow:hidden}#ytp[hidden]{display:none}#ytp iframe{width:100%;height:100%;border:0}#ytl{list-style:none;padding:0;max-height:30vh;overflow:auto}#ytl button{width:100%;text-align:left;min-height:40px}#yt .bar{display:flex;gap:8px}#ytu{flex:1;min-width:0}#yts{color:var(--acc)}
 </style>
 </head><body>
 <main>
@@ -367,8 +368,8 @@ html[data-skin=rock]::before,html[data-skin=rock]::after{width:11px;box-shadow:0
 <div class="npb" style="bottom:env(safe-area-inset-bottom,0px)"><div id="nph"><img id="npart" alt="Carátula" hidden><button id="npart0" aria-label="Buscar carátula" hidden>♪</button><div><div id="npt"></div><div id="npa"></div></div></div>
 <input type="range" id="nps" min="0" max="1000" value="0" aria-label="Posición"><div class="times"><span id="npc">0:00</span><span id="npd">0:00</span></div>
 <div class="row ctl" style="justify-content:space-around"><button class="big" data-p="prev" aria-label="Anterior">⏮︎</button><button class="big" data-p="play" id="npp" aria-label="Reproducir o pausar">▶︎</button><button class="big" data-p="next" aria-label="Siguiente">⏭︎</button></div></div></dialog>
-<dialog id="zoom" aria-label="Carátula ampliada"><div id="zbar"><button type="button" id="zmag" aria-label="Acercar la imagen">🔍 Acercar</button><span id="zdots" aria-hidden="true"></span><button type="button" id="zoomx" aria-label="Cerrar">✕</button></div><div id="zoomb"><img id="zoomp" class="side" alt=""><img id="zoomi" alt="Carátula ampliada"><img id="zoomn" class="side" alt=""></div><div id="zback" class="zface" hidden></div><div id="zinfo" class="zface" hidden></div><p id="zoomly" aria-live="off"></p><p id="zoomt"></p></dialog>
-<dialog id="tt" aria-labelledby="tth"><h2 id="tth">Corregir títulos</h2><label class="opt"><input type="checkbox" id="ttall"> Quitar también “En vivo”, “Remix”, “feat.” y versiones</label><p id="ttm" role="status"></p><ul id="ttl2"></ul><button type="button" id="ttgo" class="pri">Corregir las marcadas</button> <button type="button" id="ttundo">Deshacer correcciones</button><form method="dialog"><button>Cerrar</button></form></dialog><dialog id="pd" aria-labelledby="pdh"><h2 id="pdh"></h2><p id="pdm" role="status"></p><button type="button" id="pdgo" class="pri" hidden></button><ul id="pdl"></ul><form method="dialog"><button>Cerrar</button></form></dialog>
+<dialog id="zoom" aria-label="Carátula ampliada"><div id="zbar"><div><button type="button" id="zvb">▶ Video</button><button type="button" id="zmag" aria-label="Acercar la imagen">🔍 Acercar</button></div><span id="zdots" aria-hidden="true"></span><button type="button" id="zoomx" aria-label="Cerrar">✕</button></div><div id="zoomb"><img id="zoomp" class="side" alt=""><img id="zoomi" alt="Carátula ampliada"><img id="zoomn" class="side" alt=""></div><div id="zback" class="zface" hidden></div><div id="zinfo" class="zface" hidden></div><p id="zoomly" aria-live="off"></p><p id="zoomt"></p></dialog>
+<dialog id="tt" aria-labelledby="tth"><h2 id="tth">Corregir títulos</h2><label class="opt"><input type="checkbox" id="ttall"> Quitar también “En vivo”, “Remix”, “feat.” y versiones</label><p id="ttm" role="status"></p><ul id="ttl2"></ul><button type="button" id="ttgo" class="pri">Corregir las marcadas</button> <button type="button" id="ttundo">Deshacer correcciones</button><form method="dialog"><button>Cerrar</button></form></dialog><dialog id="yt" aria-labelledby="yth"><h2 id="yth">Videos</h2><div id="ytp" hidden></div><p id="ytm" role="status"></p><ul id="ytl"></ul><div class="bar"><input id="ytu" class="in" type="url" inputmode="url" placeholder="Pega un enlace de YouTube" aria-label="Enlace de YouTube"><button type="button" id="ytgo" class="pri">Ver</button></div><p><a id="yts" target="_blank" rel="noopener">Buscar en YouTube ↗</a></p><form method="dialog"><button autofocus>Cerrar</button></form></dialog><dialog id="pd" aria-labelledby="pdh"><h2 id="pdh"></h2><p id="pdm" role="status"></p><button type="button" id="pdgo" class="pri" hidden></button><ul id="pdl"></ul><form method="dialog"><button>Cerrar</button></form></dialog>
 <dialog id="ls" aria-labelledby="lsh"><h2 id="lsh">Buscar en las letras</h2><input id="lsq" type="search" class="in" placeholder="Palabras de la canción" aria-label="Palabras de la canción" autocomplete="off"><p id="lsm" role="status"></p><ul id="lsl"></ul><button type="button" id="lsget" class="tab" hidden></button><form method="dialog"><button>Cerrar</button></form></dialog>
 <dialog id="qd"><h2 id="qh" role="button" tabindex="0" title="Cerrar">A continuación <small>⌄ toca para cerrar</small></h2><ul id="ql"></ul><form method="dialog"><button class="pri">Cerrar</button></form></dialog>
 <dialog id="md"><h2>Copia de seguridad</h2><p><b>Completa:</b> música, carátulas, letras, listas y favoritas en un ZIP (los videos no).</p><button id="expf" class="pri">Guardar copia completa</button><p><b>Ligera:</b> solo los datos, sin el audio.</p>
@@ -851,7 +852,7 @@ function drawQueue(){
 }
 $('npq').onclick=()=>{drawQueue();$('qd').showModal()};
 $('more').onclick=()=>{$('bm').textContent='';$('md').showModal()};
-const KEEP=['file','hue','title','artist','genre','album','track','pos','lyrics','lists','fav','plays','art','off','size','fmt','stars','orig'];
+const KEEP=['file','hue','title','artist','genre','album','track','pos','lyrics','lists','fav','plays','art','off','size','fmt','stars','orig','yt'];
 $('exp1').onclick=async()=>{
  const data=JSON.stringify(songs.filter(s=>!s.temp).map(s=>Object.fromEntries(KEEP.map(k=>[k,s[k]])))),f=new File([data],'mi-musica-copia.json',{type:'application/json'});
  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==='AbortError')return}
@@ -1279,6 +1280,43 @@ function npArt(){const s=songs.find(x=>x.id===cur),i=$('npart');i.hidden=!(s&&s.
 for(const ev of ['loadstart','playing','pause','timeupdate'])au.addEventListener(ev,npArt);
 $('open').addEventListener('click',()=>{npArt();offBar()});
 $('npart0').onclick=async()=>{const s=songs.find(x=>x.id===cur);$('np').close();await findCover(s);npArt()};
+// ---------- videos de YouTube dentro de la app ----------
+const ytId=u=>(String(u).match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/)||[])[1];
+function ytShow(path){
+ const f=el('iframe');f.src='https://www.youtube-nocookie.com/embed/'+path+(path.includes('?')?'&':'?')+'playsinline=1&rel=0';f.title='Video de YouTube';
+ f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';
+ $('ytp').hidden=false;$('ytp').replaceChildren(f);au.pause()}
+// canal oficial del artista según Wikidata
+async function ytChannel(name){
+ const api='https://www.wikidata.org/w/api.php?format=json&origin=*&';
+ const f=await getJSON(api+'action=wbsearchentities&type=item&language=es&uselang=es&limit=7&search='+encodeURIComponent(name));
+ const ids=(f.search||[]).filter(r=>norm(r.label)===norm(name)||norm((r.match||{}).text)===norm(name)).map(r=>r.id);if(!ids.length)return null;
+ const d=await getJSON(api+'action=wbgetentities&props=claims&ids='+ids.join('|'));
+ for(const id of ids){const c=((d.entities||{})[id]||{}).claims||{},ch=c.P434&&c.P2397&&c.P2397[0].mainsnak.datavalue;if(ch&&/^UC[\w-]{22}$/.test(ch.value))return ch.value}
+ return null}
+let ytRun=0,ytSong=null;
+async function openVideos(){
+ const o=zCur();if(!o)return;const run=++ytRun,known=known2(o.artist);ytSong=o;au.pause();
+ $('yth').textContent=known?'Videos de '+o.artist:'Video';$('ytp').hidden=true;$('ytp').replaceChildren();$('ytl').replaceChildren();$('ytu').value='';
+ $('yts').href='https://m.youtube.com/results?search_query='+encodeURIComponent((known?o.artist+' ':'')+o.title);
+ $('ytm').textContent=known?'Buscando videos…':'';$('yt').showModal();
+ if(o.yt)ytShow(o.yt);
+ if(!known){if(!o.yt)$('ytm').textContent='Esta canción no tiene artista. Pega un enlace o búscalo en YouTube.';return}
+ const item=(label,path)=>{const li=el('li'),b=el('button','',label);b.type='button';b.onclick=()=>ytShow(path);li.append(b);$('ytl').append(li)};
+ const[list,ch]=await Promise.all([tadb(o.artist).then(a=>a?getJSON(TADB+'mvid.php?i='+encodeURIComponent(a.idArtist)):null).then(d=>(d&&d.mvids)||[]).catch(()=>[]),ytChannel(o.artist).catch(()=>null)]);
+ if(run!==ytRun||!$('yt').open)return;
+ const vids=list.map(v=>({t:v.strTrack,id:ytId(v.strMusicVid)})).filter(v=>v.id);
+ const mine=vids.find(v=>norm(v.t)===norm(o.title));if(mine)vids.unshift(...vids.splice(vids.indexOf(mine),1));
+ if(ch)item('📺 Videos de su canal oficial','videoseries?list=UU'+ch.slice(2));
+ for(const v of vids.slice(0,40))item((v===mine?'♪ ':'')+v.t,v.id);
+ if(!o.yt&&$('ytp').hidden){if(mine)ytShow(mine.id);else if(ch)ytShow('videoseries?list=UU'+ch.slice(2))}
+ $('ytm').textContent=ch||vids.length||o.yt?'':'No encontré videos automáticos. Búscalo en YouTube, copia el enlace y pégalo aquí.'}
+$('zvb').onclick=openVideos;
+$('ytgo').onclick=async()=>{const id=ytId($('ytu').value);if(!id){$('ytm').textContent='Ese enlace no es de un video de YouTube.';return}
+ ytShow(id);$('ytm').textContent='Guardado para esta canción.';if(ytSong){ytSong.yt=id;await save([ytSong])}};
+$('yt').addEventListener('close',()=>{ytRun++;$('ytp').replaceChildren()});
+au.addEventListener('play',()=>{if($('yt').open)$('yt').close()});
+
 // ---------- la carátula pequeña gira: frente, contraportada y artista ----------
 var peekFace=0,peekEl=null,peekId=null,peekT=0;
 const xml=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';').replace(/[\u0000-\u001f]/g,' ');
@@ -1550,25 +1588,55 @@ async function backCover(){
  const ol=el('ol');ol.append(...r.list.map(t=>el('li',norm(t)===norm(x.title)?'now':'',t)));
  card.append(el('h3','',x.album||x.title),el('p','',x.artist),ol);
  box.replaceChildren(card,el('small','','No hay foto de la original: contraportada creada por la app. '+r.from+'. Toca para ver el artista.'))}
-async function artistData(name){
- const out={bio:null,albums:null};
- try{const s=await getJSON('https://es.wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srlimit=5&srsearch='+encodeURIComponent(name+' cantante OR banda OR músico OR compositor'));
-  const hit=(s.query.search||[]).find(h=>norm(h.title.replace(/\(.*\)/,''))===norm(name))||(s.query.search||[]).find(h=>norm(h.title).includes(norm(name)));
-  if(hit){const p=await getJSON('https://es.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(hit.title));if(p.extract)out.bio={text:p.extract,url:p.content_urls&&p.content_urls.mobile&&p.content_urls.mobile.page}}else out.bio=false}catch(e){}
- try{const a=await jsonp('https://api.deezer.com/search/artist?output=jsonp&limit=8&q='+encodeURIComponent(name));if(a.error)throw 0;
-  const who=(a.data||[]).find(r=>norm(r.name)===norm(name));
-  if(!who)out.albums=[];else{let all=[];for(let i=0;i<1000;i+=100){const d=await jsonp('https://api.deezer.com/artist/'+who.id+'/albums?output=jsonp&limit=100&index='+i);if(d.error)throw 0;all=all.concat(d.data||[]);if(!d.next)break}
-   const seen=new Set();out.albums=all.filter(r=>{const k=r.record_type+'|'+norm(r.title);return!seen.has(k)&&seen.add(k)}).sort((p,q)=>String(p.release_date).localeCompare(String(q.release_date)))}}catch(e){}
+// Busca en Wikipedia (es o en) y devuelve un texto amplio
+async function wikiBio(lang,name){
+ const api='https://'+lang+'.wikipedia.org/w/api.php?format=json&origin=*&action=query&';
+ const q=await getJSON(api+'list=search&srlimit=5&srsearch='+encodeURIComponent(name+(lang==='es'?' cantante OR banda OR músico OR compositor':' singer OR band OR musician OR composer')));
+ const l=q.query.search||[],hit=l.find(h=>norm(h.title.replace(/\(.*\)/,''))===norm(name))||l.find(h=>norm(h.title).includes(norm(name)));
+ if(!hit)return null;
+ const p=await getJSON(api+'prop=extracts&explaintext=1&redirects=1&titles='+encodeURIComponent(hit.title));
+ let t=String((Object.values(p.query.pages)[0]||{}).extract||'').split(/\n==+ *(Referencias|References|Véase también|See also|Discografía|Discography|Enlaces externos|External links|Notas|Notes)\b/)[0].trim();
+ if(!t)return null;if(t.length>3500)t=t.slice(0,t.lastIndexOf('. ',3500)+1)||t.slice(0,3500);
+ return{text:t,from:'Wikipedia'+(lang==='en'?' (en inglés)':''),url:'https://'+lang+'.m.wikipedia.org/wiki/'+encodeURIComponent(hit.title.replace(/ /g,'_'))}}
+const TADB='https://www.theaudiodb.com/api/v1/json/123/';
+const tadbs=new Map();
+async function tadb(name){if(tadbs.has(name))return tadbs.get(name);const d=await getJSON(TADB+'search.php?s='+encodeURIComponent(name));
+ const a=(d.artists||[]).find(r=>norm(r.strArtist)===norm(name))||null;tadbs.set(name,a);return a}
+async function mbArtist(name){const d=await getJSON('https://musicbrainz.org/ws/2/artist/?fmt=json&limit=5&query='+encodeURIComponent('artist:"'+name.replace(/["\\]/g,' ')+'"'));
+ return(d.artists||[]).find(r=>norm(r.name)===norm(name))||null}
+async function deezerArtist(name){const a=await jsonp('https://api.deezer.com/search/artist?output=jsonp&limit=8&q='+encodeURIComponent(name));if(a.error)throw 0;
+ const who=(a.data||[]).find(r=>norm(r.name)===norm(name));if(!who)return{who:null,albums:[]};
+ let all=[];for(let i=0;i<1000;i+=100){const d=await jsonp('https://api.deezer.com/artist/'+who.id+'/albums?output=jsonp&limit=100&index='+i);if(d.error)throw 0;all=all.concat(d.data||[]);if(!d.next)break}
+ const seen=new Set();return{who,albums:all.filter(r=>{const k=r.record_type+'|'+norm(r.title);return!seen.has(k)&&seen.add(k)}).sort((p,q)=>String(p.release_date).localeCompare(String(q.release_date)))}}
+function facts(mb,au_,dz){
+ const out=[],add=(k,v)=>{v=String(v||'').trim();if(v&&v!=='0'&&!out.some(r=>r[0]===k))out.push([k,v])};
+ const person=mb&&mb.type==='Person',year=d=>String(d||'').slice(0,4);
+ if(mb){add('Tipo',{Person:'Solista',Group:'Grupo',Orchestra:'Orquesta',Choir:'Coro'}[mb.type]);
+  let land='';try{land=mb.country&&new Intl.DisplayNames(['es'],{type:'region'}).of(mb.country)}catch(e){}add('País',land||mb.area&&mb.area.name);
+  const ls=mb['life-span']||{};add(person?'Nacimiento':'Formación',[year(ls.begin),mb['begin-area']&&mb['begin-area'].name].filter(Boolean).join(' · '));add(person?'Fallecimiento':'Separación',year(ls.end))}
+ if(au_){add('País',au_.strCountry);add('Nacimiento',au_.intBornYear);add('Formación',au_.intFormedYear);add('Género',au_.strGenre);add('Estilo',au_.strStyle);add('Discográfica',au_.strLabel);add('Web oficial',au_.strWebsite)}
+ if(dz&&dz.who&&dz.who.nb_fan)add('Seguidores en Deezer',Number(dz.who.nb_fan).toLocaleString('es'));
  return out}
+async function artistData(name){
+ const safe=p=>p.then(v=>({ok:true,v}),()=>({ok:false,v:null}));
+ const[w,a,mb,dz]=await Promise.all([safe(wikiBio('es',name)),safe(tadb(name)),safe(mbArtist(name)),safe(deezerArtist(name))]);
+ let bio=w.v;const au_=a.v;
+ if(!bio&&au_&&au_.strBiographyES)bio={text:au_.strBiographyES.slice(0,3500),from:'TheAudioDB'};
+ let en={ok:false};if(!bio){en=await safe(wikiBio('en',name));bio=en.v}
+ if(!bio&&au_&&au_.strBiographyEN)bio={text:au_.strBiographyEN.slice(0,3500),from:'TheAudioDB (en inglés)'};
+ return{bio:bio||(w.ok||a.ok||en.ok?false:null),facts:facts(mb.v,au_,dz.v),albums:dz.v?dz.v.albums:null}}
 async function artistPage(){
  const x=zCur(),box=$('zinfo');if(!x)return;const run=++zRun;box.scrollTop=0;
  if(!known2(x.artist)){box.replaceChildren(el('h3','',x.title),el('p','','Esta canción no tiene artista. Edítala con ⋯ y vuelve a intentarlo.'));return}
  box.replaceChildren(el('h3','',x.artist),el('p','zwait','Buscando biografía y discografía…'));
- let d=artists.get(x.artist);if(!d){d=await artistData(x.artist);if(d.bio!==null&&d.albums!==null)artists.set(x.artist,d)}
+ let d=artists.get(x.artist);if(!d){d=await artistData(x.artist);if(d.bio&&d.albums!==null)artists.set(x.artist,d)}
  if(run!==zRun||zCur()!==x)return;
  const nodes=[el('h3','',x.artist),el('h4','','Biografía')];
- if(d.bio){nodes.push(el('p','',d.bio.text));if(d.bio.url){const a=el('a','','Leer más en Wikipedia');a.href=d.bio.url;a.target='_blank';a.rel='noopener';nodes.push(a)}}
- else nodes.push(el('p','',d.bio===false?'No encontré su biografía en Wikipedia.':'No pude consultar Wikipedia. Revisa tu conexión.'));
+ if(d.facts.length){const dl=el('dl');for(const[k,v] of d.facts)dl.append(el('dt','',k),el('dd','',v));nodes.splice(1,0,el('h4','','Ficha'),dl)}
+ if(d.bio){for(const line of d.bio.text.split(/\n+/)){const h=line.match(/^==+ *(.*?) *==+$/);if(line.trim())nodes.push(el(h?'h5':'p','',h?h[1]:line))}
+  nodes.push(el('small','','Fuente: '+d.bio.from));if(d.bio.url){const l=el('a','','Leer más en Wikipedia');l.href=d.bio.url;l.target='_blank';l.rel='noopener';nodes.push(l)}}
+ else{nodes.push(el('p','',d.bio===false?'No encontré su biografía en Wikipedia ni en TheAudioDB.':'No pude consultar las fuentes. Revisa tu conexión.'))}
+ const vb=el('button','zvid','▶ Ver videos');vb.type='button';vb.onclick=openVideos;nodes.splice(1,0,vb);
  nodes.push(el('h4','','Discografía'));
  if(!d.albums||!d.albums.length)nodes.push(el('p','',d.albums?'No encontré discos de este artista en el catálogo.':'No pude consultar la discografía. Revisa tu conexión.'));
  else{for(const[type,label] of [['album','Álbumes'],['ep','EP'],['single','Sencillos'],['compile','Recopilatorios']]){const l=d.albums.filter(r=>(r.record_type||'album')===type);if(!l.length)continue;
