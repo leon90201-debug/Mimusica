@@ -206,6 +206,18 @@ main{padding-bottom:calc(var(--foot,230px) + 24px)}
 #play .ic,.big .ic{width:28px;height:28px}
 #extra button{min-height:44px}#extra .ic{width:20px;height:20px;margin:0 auto 2px}
 @media (max-width:340px){#tabs{gap:3px}#tabs .tab{padding:0 3px;font-size:11px;letter-spacing:0!important}}
+#npart{cursor:zoom-in}
+#zoom{position:fixed;inset:0;width:100%;height:100%;max-width:100%;max-height:100%;margin:0;border:0;border-radius:0;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);background:#000;color:#fff}
+#zoom[open]{display:flex;flex-direction:column}
+#zoomx{align-self:flex-end;width:48px;height:48px;font-size:22px;color:#fff;flex:none}
+#zoomb{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:auto}
+#zoomi{width:min(100vw,70vh);height:auto;cursor:zoom-in}
+#zoomb.big{display:block}#zoomb.big #zoomi{width:250%;max-width:none;cursor:zoom-out}
+#zoomt{text-align:center;font-size:13px;opacity:.7;margin:8px 16px 12px;flex:none}
+.chips button{border:1px solid var(--acc);border-radius:999px;padding:6px 12px;min-height:34px;font-size:13px}
+#info h4 button{font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--acc);padding:4px 0;min-height:32px}
+#pd ul{list-style:none;padding:0;margin:8px 0}#pd li{display:block}#pd .song{width:100%;text-align:left;display:block;padding:8px 0;border-bottom:1px solid var(--line)}
+#pd small{display:block;color:var(--mut);white-space:normal;overflow-wrap:anywhere}#pd .song div{overflow-wrap:anywhere}#pdgo{width:100%}
 </style>
 </head><body>
 <main>
@@ -245,6 +257,8 @@ main{padding-bottom:calc(var(--foot,230px) + 24px)}
 <div class="npb" style="bottom:env(safe-area-inset-bottom,0px)"><div id="nph"><img id="npart" alt="Carátula" hidden><button id="npart0" aria-label="Buscar carátula" hidden>♪</button><div><div id="npt"></div><div id="npa"></div></div></div>
 <input type="range" id="nps" min="0" max="1000" value="0" aria-label="Posición"><div class="times"><span id="npc">0:00</span><span id="npd">0:00</span></div>
 <div class="row ctl" style="justify-content:space-around"><button class="big" data-p="prev" aria-label="Anterior">⏮︎</button><button class="big" data-p="play" id="npp" aria-label="Reproducir o pausar">▶︎</button><button class="big" data-p="next" aria-label="Siguiente">⏭︎</button></div></div></dialog>
+<dialog id="zoom" aria-label="Carátula ampliada"><button type="button" id="zoomx" aria-label="Cerrar">✕</button><div id="zoomb"><img id="zoomi" alt="Carátula ampliada"></div><p id="zoomt"></p></dialog>
+<dialog id="pd" aria-labelledby="pdh"><h2 id="pdh"></h2><p id="pdm" role="status"></p><button type="button" id="pdgo" class="pri" hidden></button><ul id="pdl"></ul><form method="dialog"><button>Cerrar</button></form></dialog>
 <dialog id="qd"><h2 id="qh" role="button" tabindex="0" title="Cerrar">A continuación <small>⌄ toca para cerrar</small></h2><ul id="ql"></ul><form method="dialog"><button class="pri">Cerrar</button></form></dialog>
 <dialog id="md"><h2>Copia de seguridad</h2><p>Guarda estilos, listas, favoritas y carátulas. No incluye el audio.</p>
 <button id="exp1" class="pri">Guardar copia</button> <button id="imp1">Restaurar copia</button><input type="file" id="impf" accept=".json,application/json" hidden><p id="bm" role="status"></p><form method="dialog"><button>Cerrar</button></form></dialog>
@@ -395,7 +409,7 @@ $('file').onchange=async e=>{
  for(const f of files){
   $('msg').textContent='Añadiendo '+(++i)+' de '+files.length+'…';
   try{
-   const t=await tags(f),s={file:f.name,id:Date.now()+'-'+Math.random().toString(36).slice(2),title:t.title||f.name.replace(/\.[^.]+$/,''),artist:t.artist||'Artista desconocido',genre:genre(t.genre),album:t.album||'',track:parseInt(t.track)||0,lists:[],art:cover(t.picture),fav:false};
+   const t=await tags(f),s={path:f.webkitRelativePath||'',file:f.name,id:Date.now()+'-'+Math.random().toString(36).slice(2),title:t.title||f.name.replace(/\.[^.]+$/,''),artist:t.artist||'Artista desconocido',genre:genre(t.genre),album:t.album||'',track:parseInt(t.track)||0,lists:[],art:cover(t.picture),fav:false};
    const a={data:await readData(f),type:f.type||'audio/mpeg'};
    s.sig=signature(a.data);if(songs.some(x=>same(x,s))){dups++;continue}
    try{if(!db)throw 0;await tx(['meta','audio'],'readwrite',x=>{x.objectStore('meta').put(s);x.objectStore('audio').put(a,s.id)})}catch(_){mem.set(s.id,a);failed++}
@@ -1197,19 +1211,20 @@ async function infoShow(){
   if(run!==infoRun)return;if(++n%10===0)box.firstChild.textContent='Calculando… '+n}
  const vids=await vids_();if(run!==infoRun)return;
  const sum=l=>l.reduce((t,x)=>t+(x.size||0),0),known=v=>v&&v!=='Artista desconocido';
- const chips=pairs=>{const d=el('div','chips');d.append(...pairs.map(([k,v])=>{const c=el('span');c.append(el('b','',String(v)),' '+k);return c}));return d};
- const part=(title,pairs)=>pairs.length?[el('h4','',title),chips(pairs)]:[];
+ const chips=pairs=>{const d=el('div','chips');d.append(...pairs.map(([k,v,go])=>{const c=el(go?'button':'span');c.append(el('b','',String(v)),' '+k+(go?' ›':''));if(go){c.type='button';c.onclick=go}return c}));return d};
+ const head=title=>{const h=el('h4','',title);if(title==='Archivos'){const b=el('button','','Archivos ›');b.type='button';b.onclick=()=>pend('files');h.replaceChildren(b)}return h};
+ const part=(title,pairs)=>pairs.length?[head(title),chips(pairs)]:[];
  const big=songs.slice().sort((a,b)=>(b.size||0)-(a.size||0))[0],top=songs.filter(x=>x.plays).sort((a,b)=>b.plays-a.plays)[0];
  const notes=[];if(big&&big.size)notes.push('Más pesada: '+big.title+' ('+mb(big.size)+')');if(top)notes.push('Más escuchada: '+top.title+' ('+top.plays+(top.plays===1?' vez)':' veces)'));
  try{const e=await navigator.storage.estimate();if(e.quota)notes.push('Espacio que permite el navegador: hasta unos '+mb(e.quota))}catch(e){}
  if(run!==infoRun)return;
  box.replaceChildren(
-  ...part('Archivos',[['en total',songs.length+vids.length],['de música',songs.length],['videos',vids.length]]),
+  ...part('Archivos',[['en total',songs.length+vids.length,()=>pend('files')],['de música',songs.length,()=>pend('files')],['videos',vids.length,vids.length?()=>$('vbtn').click():null]]),
   ...part('Tamaño',[['música',mb(sum(songs.filter(x=>!x.temp)))],['videos',mb(sum(vids))]]),
   ...part('Formatos de música',tally(songs.map(x=>(x.fmt||fmtOf(x.file,'')).toUpperCase()))),
   ...part('Formatos de video',tally(vids.map(v=>fmtOf(v.name,v.blob&&v.blob.type).toUpperCase()))),
-  ...part('Biblioteca',[['artistas',new Set(songs.map(x=>x.artist).filter(known)).size],['álbumes',new Set(songs.map(x=>x.album).filter(Boolean)).size],['estilos',new Set(songs.map(x=>x.genre).filter(Boolean)).size],['listas',new Set(songs.flatMap(x=>x.lists||[])).size],['favoritas',songs.filter(x=>x.fav).length]]),
-  ...part('Pendientes',[['sin carátula',songs.filter(x=>!x.art).length],['sin letra',songs.filter(x=>!x.lyrics).length],['sin artista',songs.filter(x=>!known(x.artist)).length],['con error',songs.filter(x=>x.bad).length],['sin copiar',songs.filter(x=>x.temp).length]].filter(p=>p[1])),
+  ...part('Biblioteca',[['artistas',new Set(songs.map(x=>x.artist).filter(known)).size,()=>goTab('artist')],['álbumes',new Set(songs.map(x=>x.album).filter(Boolean)).size,()=>goTab('album')],['estilos',new Set(songs.map(x=>x.genre).filter(Boolean)).size,()=>goTab('genre')],['listas',new Set(songs.flatMap(x=>x.lists||[])).size,()=>goTab('list')],['favoritas',songs.filter(x=>x.fav).length,()=>goTab('all',true)]]),
+  ...part('Pendientes',Object.entries(PEND).filter(([k])=>k!=='files').map(([k,p])=>[p.name,songs.filter(p.is).length,()=>pend(k)]).filter(p=>p[1])),
   ...notes.map(t=>el('p','',t)));
 }
 const infoOpen=on=>{$('info').hidden=!on;$('infob').setAttribute('aria-expanded',on);$('infob').textContent=on?'ⓘ Ocultar detalles':'ⓘ Detalles';if(on)infoShow();else infoRun++};
@@ -1235,6 +1250,50 @@ for(const[id,k] of [['kar','mic'],['fxb','eq'],['volb','vol']]){const b=$(id);fo
 const GLYPH={'▶︎':'play','❚❚':'pause','⏮︎':'prev','⏭︎':'next'};
 for(const b of [$('play'),$('npp'),$('prev'),$('next'),...document.querySelectorAll('#np [data-p]:not(#npp)')]){
  const draw=()=>{const k=GLYPH[b.textContent.trim()];if(k)b.innerHTML=ICONS[k]};new MutationObserver(draw).observe(b,{childList:true});draw()}
+
+// ---------- carátula ampliada ----------
+const zoomSet=(on,fx=.5,fy=.5)=>{const b=$('zoomb');b.classList.toggle('big',on);if(on)requestAnimationFrame(()=>{b.scrollLeft=fx*b.scrollWidth-b.clientWidth/2;b.scrollTop=fy*b.scrollHeight-b.clientHeight/2})};
+$('npart').setAttribute('role','button');$('npart').setAttribute('aria-label','Ampliar carátula');$('npart').tabIndex=0;
+$('npart').onclick=$('npart').onkeydown=e=>{if(e.key&&e.key!=='Enter')return;$('zoomi').src=$('npart').src;$('zoomt').textContent=$('npt').textContent+' · toca la imagen para ver detalles';zoomSet(false);$('zoom').showModal()};
+$('zoomi').onclick=e=>{const r=e.target.getBoundingClientRect();zoomSet(!$('zoomb').classList.contains('big'),(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)};
+$('zoomx').onclick=()=>$('zoom').close();
+$('zoom').onclick=e=>{if(e.target===$('zoom')||e.target===$('zoomb'))$('zoom').close()};
+
+// ---------- enlaces y listas desde Detalles ----------
+function goTab(t,favs){infoOpen(false);$('q').value='';onlyFav=!!favs;toggle('fav',onlyFav);noArt=false;tab=t;group=null;render();$('tabs').scrollIntoView({block:'start'})}
+const PEND={
+ files:{name:'Archivos',is:()=>true},
+ lyr:{name:'sin letra',is:x=>!x.lyrics,go:'Buscar y añadir las letras',one:async x=>!!(await lyrics(x,true))},
+ art:{name:'sin carátula',is:x=>!x.art,go:'Buscar las carátulas',one:async x=>{await findCover(x);return!!x.art}},
+ who:{name:'sin artista',is:x=>!x.artist||x.artist==='Artista desconocido'},
+ bad:{name:'con error',is:x=>x.bad},
+ temp:{name:'sin copiar',is:x=>x.temp}};
+let pendRun=0;
+const where=x=>(x.temp?'Externo, sin copiar: solo hasta cerrar la app':'Interno: guardado dentro de la app')+(x.path?' · venía de '+x.path:'');
+async function pend(kind){
+ const p=PEND[kind],run=++pendRun,list=songs.filter(p.is),ul=$('pdl'),go=$('pdgo');
+ $('pdh').textContent=kind==='files'?'Archivos':'Canciones '+p.name;
+ $('pdm').textContent=kind==='files'?'El iPhone no deja que una web vea la ruta completa. Se muestra el nombre del archivo y dónde está guardado.':list.length+(list.length===1?' canción':' canciones')+(kind==='lyr'?'':' · toca una para editarla');
+ const item=x=>{const li=el('li'),b=el('button','song'),t=el('span','t');
+  if(kind==='files')t.append(el('div','',(x.cut?x.title+' (recorte)':x.file||x.title)),el('small','',where(x)+(x.size?' · '+mb(x.size):'')));
+  else t.append(el('div','',x.title),el('small','',x.artist));
+  b.type='button';b.append(t);li.append(b);li.dataset.id=x.id;
+  b.onclick=()=>{$('pd').close();if(kind==='files'||kind==='lyr'){queue=list.map(y=>y.id);play(x.id)}else edit(x)};return li};
+ let shownP=0;const more=()=>{ul.querySelector('.pdmore')?.remove();ul.append(...list.slice(shownP,shownP+=100).map(item));
+  if(shownP<list.length){const li=el('li','pdmore'),b=el('button','tab','Ver más ('+(list.length-shownP)+')');b.type='button';b.onclick=more;li.append(b);ul.append(li)}};
+ ul.replaceChildren();more();
+ if(kind==='files'){const vids=await vids_();if(run!==pendRun)return;for(const v of vids){const li=el('li'),t=el('span','t song');t.append(el('div','',v.name),el('small','','Video · Interno: guardado dentro de la app · '+mb(v.size)));li.append(t);ul.append(li)}}
+ go.hidden=!p.go||!list.length;go.textContent=p.go||'';go.disabled=false;
+ go.onclick=async()=>{go.disabled=true;let ok=0,n=0,down=0;
+  for(const x of list){if(run!==pendRun||!$('pd').open)return;$('pdm').textContent='Buscando '+(++n)+' de '+list.length+'…';
+   let r=false;try{if(kind==='lyr'){r=await lyrics(x,true);if(r===undefined){if(++down>=3)break}else down=0}else r=await p.one(x)}catch(e){}
+   if(run!==pendRun)return;if(r){ok++;const li=ul.querySelector('li[data-id="'+x.id+'"] small');if(li)li.textContent='✓ Añadida'}
+   await new Promise(z=>setTimeout(z,600))}
+  go.hidden=true;$('pdm').textContent=(down>=3?'El catálogo de letras no responde. Prueba más tarde. ':'')+'Añadidas: '+ok+'. Quedan '+songs.filter(p.is).length+' '+p.name+'.';
+  if(!$('info').hidden)infoShow()};
+ if(!$('pd').open)$('pd').showModal();
+}
+$('pd').addEventListener('close',()=>pendRun++);
 addEventListener('online',()=>lookup(songs));
 
 // Archivos muy largos (popurrís, mezclas): se reproducen, pero no se analizan para no agotar la memoria
