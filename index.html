@@ -191,6 +191,7 @@ main{padding-bottom:calc(var(--foot,230px) + 24px)}
 #skins{display:flex!important;flex-direction:column;gap:4px;margin-top:4px}#skins[hidden]{display:none!important}
 #skins button[aria-pressed=true]{border-color:var(--acc)!important}#skins button[aria-pressed=true]::after{content:"✓";color:var(--acc)}
 .sw{width:52px;height:32px;flex:none;border-radius:8px;display:grid;place-items:center;font-style:normal;font-size:15px;box-shadow:inset 0 0 0 1px #8886}
+#ol a{color:var(--acc);overflow-wrap:anywhere}
 </style>
 </head><body>
 <main>
@@ -200,7 +201,7 @@ main{padding-bottom:calc(var(--foot,230px) + 24px)}
 <div id="tabs"><button class="tab" data-t="all">Canciones</button><button class="tab" data-t="album">Álbumes</button><button class="tab" data-t="artist">Artistas</button><button class="tab" data-t="genre">Estilos</button><button class="tab" data-t="list">Listas</button></div>
 <button id="fold" hidden></button><section id="flow" aria-label="Carátulas" hidden></section>
 <div class="bar"><button id="back" hidden>‹ Volver</button><button id="all" class="pri">▶︎ Reproducir</button><button id="nl" class="pri" hidden>＋ Nueva lista</button><button id="lren" hidden>Renombrar</button><button id="ldel" hidden>Borrar lista</button></div>
-<div class="bar" id="bulk" hidden><button id="bAll" class="pri">✓ Seleccionar todas</button><span id="bn" role="status"></span><button id="bGenre" class="tab">Estilo</button><button id="bList" class="tab">A lista</button><button id="bDel" class="tab">Borrar</button><button id="bDone" class="pri">Listo</button></div>
+<div class="bar" id="bulk" hidden><button id="bAll" class="pri">✓ Seleccionar todas</button><span id="bn" role="status"></span><button id="bGenre" class="tab">Estilo</button><button id="bList" class="tab">A lista</button><button id="bOut" class="tab">📤 A Archivos</button><button id="bDel" class="tab">Borrar</button><button id="bDone" class="pri">Listo</button></div>
 <h2 id="head" hidden></h2>
 <p id="msg" role="status"></p>
 <ul id="list"></ul>
@@ -237,7 +238,7 @@ main{padding-bottom:calc(var(--foot,230px) + 24px)}
 <h3>Apariencia</h3><button type="button" id="skinsel" aria-expanded="false" aria-controls="skins"></button><div id="skins" role="group" aria-label="Skin" hidden></div><label hidden>Skin <select id="skin"><option value="">Clásico</option><option value="fut">Futurista</option><option value="rock">Rockola retro</option><option value="synth">Retrofuturo</option><option value="ele">Elegance</option><option value="glass">Cristal</option></select></label>
 <h3>Biblioteca</h3><button id="fav" aria-pressed="false">♡ Solo favoritas</button><button id="sel">Seleccionar canciones</button><label>Ordenar <select id="sort"><option value="new">Recientes</option><option value="title">Título</option><option value="artist">Artista</option><option value="plays">Más escuchadas</option></select></label><button id="noart">Canciones sin carátula</button><button id="keepx" hidden></button><button id="space">Espacio usado</button><button id="retry">Reintentar carátulas</button><button id="alll">⬇︎ Descargar todas las letras</button><button id="dedupe">Quitar canciones repetidas</button>
 <h3>Sonido</h3><button id="eq">🎚 Ecualizador y efectos</button><label>Apagar <select id="sleep"><option value="0">Nunca</option><option value="15">En 15 min</option><option value="30">En 30 min</option><option value="60">En 60 min</option></select></label>
-<h3>Herramientas</h3><button id="more">Copia de seguridad</button><button id="test">Probar conexión</button>
+<h3>Herramientas</h3><button id="outall">📤 Guardar canciones en Archivos</button><button id="more">Copia de seguridad</button><button id="test">Probar conexión</button>
 <button class="pri">Cerrar</button></form></dialog>
 <dialog id="sd"><h2>Buscar música</h2>
 <input id="sq" type="search" class="in" placeholder="Canción o artista" aria-label="Canción o artista">
@@ -251,6 +252,7 @@ main{padding-bottom:calc(var(--foot,230px) + 24px)}
 <input id="extf" type="file" multiple hidden>
 <dialog id="xd"><h2>Añadir música o video</h2><p id="xt"></p><p>¿Qué hago con esto?</p><form method="dialog" class="bar"><button class="pri" value="copy">Copiar al teléfono</button><button class="tab" value="play">Solo ahora, sin copiar</button><button value="">Cancelar</button></form></dialog>
 <dialog id="vd"><h2>Videos</h2><video id="vid" controls playsinline hidden></video><p id="vmsg" role="status"></p><div class="bar"><button class="pri" id="vadd">＋ Elegir videos</button></div><ul id="vl"></ul><form method="dialog"><button>Cerrar</button></form><input id="vf" type="file" multiple hidden></dialog>
+<dialog id="od"><h2>Guardar en Archivos</h2><p id="ot" role="status"></p><p><small>En la ventana que se abre, toca <b>Guardar en Archivos</b> y elige o crea la carpeta <b>Mi música</b>.</small></p><div class="bar"><button class="pri" id="ogo" disabled>Preparando…</button></div><ul id="ol"></ul><form method="dialog"><button>Cerrar</button></form></dialog>
 <audio id="au" preload="auto"></audio>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jsmediatags/3.9.5/jsmediatags.min.js"></script>
 <script>
@@ -1122,6 +1124,47 @@ if(volFree)au.volume=userVol;else if(!fx.on)userVol=1;
 volShow();
 // deja sitio a la barra de abajo, sea cual sea su altura
 new ResizeObserver(()=>document.documentElement.style.setProperty('--foot',document.querySelector('footer').offsetHeight+'px')).observe(document.querySelector('footer'));
+
+// ---------- Guardar las canciones en una carpeta visible (Archivos), por tandas ----------
+const EXT={'audio/mpeg':'mp3','audio/mp4':'m4a','audio/x-m4a':'m4a','audio/aac':'aac','audio/wav':'wav','audio/x-wav':'wav','audio/flac':'flac','audio/ogg':'ogg','audio/aiff':'aiff'};
+let out={list:[],i:0,files:[],names:new Set(),run:0};
+function fileName(x,type){
+ let ext=EXT[type]||'mp3',base=String(x.file||'').replace(/\.[a-z0-9]{2,4}$/i,'');
+ const old=(String(x.file||'').match(/\.([a-z0-9]{2,4})$/i)||[])[1];if(old&&!x.cut)ext=old.toLowerCase();
+ if(!base)base=(x.artist&&x.artist!=='Artista desconocido'?x.artist+' - ':'')+x.title;
+ base=base.replace(/[\\/:*?"<>|]+/g,' ').trim().slice(0,100)||'cancion';
+ let n=base+'.'+ext,k=2;while(out.names.has(n.toLowerCase()))n=base+' '+k+++'.'+ext;out.names.add(n.toLowerCase());return n;
+}
+async function prepare(){
+ const run=out.run;out.files=[];$('ol').replaceChildren();$('ogo').disabled=true;$('ogo').textContent='Preparando…';
+ if(out.i>=out.list.length){$('ot').textContent='Listo: revisa la carpeta en Archivos.';$('ogo').textContent='Terminado';return}
+ let bytes=0,n=out.i,failed=0;
+ while(n<out.list.length&&out.files.length<20&&bytes<1.5e8){const x=out.list[n++];
+  try{const a=await readAudio(x.id);out.files.push(new File([a.data],fileName(x,a.type),{type:a.type}));bytes+=len(a.data)}catch(e){failed++}
+  if(run!==out.run)return}
+ out.next=n;
+ if(!out.files.length){out.i=n;return prepare()}
+ $('ot').textContent='Canciones '+(out.i+1)+' a '+n+' de '+out.list.length+(failed?' ('+failed+' no se pudieron leer)':'')+'.';
+ $('ogo').disabled=false;$('ogo').textContent='📤 Guardar estas '+out.files.length;
+}
+function exportSongs(list){
+ if(!list.length){$('msg').textContent='No hay canciones para guardar.';return}
+ out={list,i:0,files:[],names:new Set(),run:out.run+1};$('od').showModal();prepare();
+}
+$('ogo').onclick=async()=>{
+ const files=out.files,run=out.run;
+ if(navigator.canShare&&navigator.canShare({files})){
+  try{await navigator.share({files})}catch(e){if(e.name!=='AbortError')$('ot').textContent='No se pudo abrir el menú para guardar. Prueba de nuevo o desde Safari.';return}
+  if(run===out.run){out.i=out.next;prepare()}
+ }else{ // sin menú de compartir: enlaces de descarga, uno por canción
+  $('ol').replaceChildren(...files.map(f=>{const li=el('li'),a=el('a','',f.name);a.href=URL.createObjectURL(f);a.download=f.name;li.append(a);return li}));
+  $('ot').textContent='Toca cada nombre para descargarlo.';out.i=out.next;$('ogo').textContent=out.i<out.list.length?'Siguientes':'Terminado';$('ogo').disabled=out.i>=out.list.length;out.files=[];
+  $('ogo').addEventListener('click',()=>prepare(),{once:true});
+ }
+};
+$('od').addEventListener('close',()=>{out.run++;out.files=[]});
+$('outall').onclick=()=>{$('mn').close();exportSongs(songs.slice())};
+$('bOut').onclick=()=>{const l=songs.filter(x=>sel.has(x.id));if(!l.length){$('msg').textContent='Marca primero algunas canciones.';return}selecting=false;sel.clear();render();exportSongs(l)};
 addEventListener('online',()=>lookup(songs));
 
 // Archivos muy largos (popurrís, mezclas): se reproducen, pero no se analizan para no agotar la memoria
@@ -1417,9 +1460,9 @@ async function external(files){
  if(what==='copy')return $('file').onchange({target:{files,value:''}});
  if(what!=='play')return;
  const added=[];
- for(const f of files){try{const t=await tags(f),o={file:f.name,id:'x'+Date.now()+'-'+Math.random().toString(36).slice(2),title:t.title||f.name.replace(/\.[^.]+$/,''),artist:t.artist||'Artista desconocido',genre:genre(t.genre),album:t.album||'',track:parseInt(t.track)||0,lists:[],art:cover(t.picture),fav:false,temp:true,size:f.size};ext.set(o.id,f);songs.push(o);added.push(o)}catch(e){}}
+ for(const f of files){const had=songs.find(x=>low(x.file)===low(f.name)&&(!x.size||x.size===f.size));if(had){added.push(had);continue}try{const t=await tags(f),o={file:f.name,id:'x'+Date.now()+'-'+Math.random().toString(36).slice(2),title:t.title||f.name.replace(/\.[^.]+$/,''),artist:t.artist||'Artista desconocido',genre:genre(t.genre),album:t.album||'',track:parseInt(t.track)||0,lists:[],art:cover(t.picture),fav:false,temp:true,size:f.size};ext.set(o.id,f);songs.push(o);added.push(o)}catch(e){}}
  if(!added.length){$('msg').textContent='No se pudo leer esa música.';return}
- queue=added.map(x=>x.id);await play(queue[0]);lookup(added);$('msg').textContent='Sonando sin copiar. Para guardarlas: ☰ → Copiar al teléfono.';
+ queue=added.map(x=>x.id);await play(queue[0]);const fresh=added.filter(x=>x.temp);lookup(fresh);$('msg').textContent=fresh.length?'Sonando sin copiar. Para guardarlas: ☰ → Copiar al teléfono.':'Sonando las que ya tenías en la app.';
 }
 const MIME={mp3:'audio/mpeg',m4a:'audio/mp4',m4b:'audio/mp4',mp4:'audio/mp4',aac:'audio/aac',wav:'audio/wav',flac:'audio/flac',ogg:'audio/ogg',oga:'audio/ogg',opus:'audio/ogg',aif:'audio/aiff',aiff:'audio/aiff',caf:'audio/x-caf'};
 // deja solo la música (también de subcarpetas) y corrige el tipo si el iPhone no lo indica
