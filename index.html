@@ -327,6 +327,7 @@ html[data-skin=rock]::before,html[data-skin=rock]::after{width:11px;box-shadow:0
 #zinfo p{margin:0 0 8px;line-height:1.55;font-size:15px}#zinfo a{color:#9fc0ff;font-size:14px}#zinfo summary{color:#fff;border-color:#fff2}#zinfo ul{list-style:none;margin:0 0 8px;padding:0;font-size:14px;line-height:1.9}#zinfo li b{display:inline-block;width:3.2em;opacity:.55;font-weight:600}#zinfo small{display:block;margin-top:12px}
 .zface li{border:0!important;padding:0;background:none;display:list-item;min-height:0;box-shadow:none}.zface small{color:#c9c9d4}
 .opt{display:flex;gap:10px;align-items:center;min-height:40px}.opt input{width:22px;height:22px;flex:none;accent-color:var(--acc)}#xfs{width:100%;accent-color:var(--acc)}#ttl2{list-style:none;padding:0;margin:8px 0;max-height:45vh;overflow:auto}#ttl2 li{display:flex;gap:10px;align-items:center;padding:6px 0}#ttl2 li div{flex:1;min-width:0}#ttl2 small{display:block;overflow-wrap:anywhere;opacity:.65;text-decoration:line-through}#ttl2 .in{width:100%;box-sizing:border-box}
+.face{position:relative}.face img.turn{position:absolute;inset:0;z-index:1}#npart{box-shadow:0 0 0 1px #fff5,0 8px 20px #000b}
 </style>
 </head><body>
 <main>
@@ -911,8 +912,8 @@ function flow(){
  const items=[...new Set([...recent,...newest])];
  const key=songs.length+items.map(s=>s.id).sort().join()+items.map(s=>(s.art?1:0)+s.title).join();
  if(key!==flowKey){flowKey=key;const keep=f.scrollLeft;f.replaceChildren(...items.map((s,n)=>{const b=el('button'),face=el('span','face');b.dataset.id=s.id;b.style.setProperty('--h',hueOf(s));face.style.animationDelay=(-n*.7)+'s';
-   b.fill=()=>{b.fill=null;let pic;if(s.art){pic=el('img');pic.src=s.art;pic.alt='';tint(s)}else pic=el('i','','♪');face.append(pic)};b.append(face,el('span','play','▶︎'),el('span','cap',s.title));b.setAttribute('aria-label','Reproducir '+s.title);
-   b.onclick=e=>{if(!s.art&&!e.target.closest('.play')){b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});findCover(s,face.querySelector('i'));return}if(!b.classList.contains('mid')){b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});return}queue=items.map(x=>x.id);cur=s.id;if(shuffle)mix();play(s.id);zoom(b,s)};return b}));f.scrollLeft=keep;requestAnimationFrame(bend)}
+   b.fill=()=>{b.fill=null;let pic;if(s.art){pic=el('img');pic.src=s.art;pic.alt='';tint(s)}else pic=el('i','','♪');face.append(pic)};b.append(face,el('span','play','▶︎'),el('span','cap',s.title));b.setAttribute('aria-label','Ver carátula de '+s.title+'; el símbolo ▶ la reproduce');
+   b.onclick=e=>{const onPlay=e.target.closest('.play');if(!s.art&&!onPlay&&!(peekEl===face&&peekFace)){b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});findCover(s,face.querySelector('i'));return}if(!b.classList.contains('mid')){b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});return}if(!onPlay){openCover(s.id,peekEl===face?peekFace:0);return}queue=items.map(x=>x.id);cur=s.id;if(shuffle)mix();play(s.id);zoom(b,s)};return b}));f.scrollLeft=keep;requestAnimationFrame(bend)}
  for(const b of f.children)b.classList.toggle('now',b.dataset.id===cur&&!au.paused);
 }
 // La carátula se expande y se disuelve en la galaxia
@@ -1274,10 +1275,48 @@ for(const id of ['seek','nps'])$(id).addEventListener('input',e=>e.target.style.
 
 $('offs').onclick=async()=>{const x=songs.find(q=>q.id===cur);if(!x)return;$('offs').textContent='Buscando…';const r=await lyrics(x,true);$('offs').textContent='⟳ Buscar letra';drawLyrics();offBar();$('msg').textContent=r?'Letra encontrada.':r===false?'No encontré la letra. Corrige título y artista.':'No pude conectar.'};
 // ---------- Carátula en el reproductor grande ----------
-function npArt(){const s=songs.find(x=>x.id===cur),i=$('npart');i.hidden=!(s&&s.art);if(s&&s.art&&i.getAttribute('src')!==s.art)i.src=s.art;$('npart0').hidden=!(s&&!s.art)}
+function npArt(){const s=songs.find(x=>x.id===cur),i=$('npart');i.hidden=!(s&&s.art);const want=s&&s.art&&(peekFace&&peekEl===i&&peekId===s.id?faceSrc(s,peekFace):s.art);if(want&&i.getAttribute('src')!==want)i.src=want;$('npart0').hidden=!(s&&!s.art)}
 for(const ev of ['loadstart','playing','pause','timeupdate'])au.addEventListener(ev,npArt);
 $('open').addEventListener('click',()=>{npArt();offBar()});
 $('npart0').onclick=async()=>{const s=songs.find(x=>x.id===cur);$('np').close();await findCover(s);npArt()};
+// ---------- la carátula pequeña gira: frente, contraportada y artista ----------
+var peekFace=0,peekEl=null,peekId=null,peekT=0;
+const xml=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';').replace(/[\u0000-\u001f]/g,' ');
+const cut=(t,n)=>t.length>n?t.slice(0,n-1)+'…':t;
+function faceSrc(o,n){
+ if(!n)return o.art||NOART;
+ const real=n===1&&backs.get(o.artist+'|'+(o.album||o.title));if(real&&real.img)return real.img;
+ let b='<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" font-family="Georgia,serif">';
+ if(n===1){const list=(real&&real.list)||songs.filter(q=>o.album?q.album===o.album&&q.artist===o.artist:q.artist===o.artist).map(q=>q.title);
+  b+='<rect width="300" height="300" fill="#15151d"/><rect x="10" y="10" width="280" height="280" fill="none" stroke="#cdb47e" stroke-width="3"/><text x="28" y="55" font-size="30" font-weight="bold" fill="#f4ead2">'+xml(cut(o.album||o.title,15))+'</text><text x="28" y="84" font-size="20" fill="#cdb47e">'+xml(cut(o.artist,24))+'</text>';
+  list.slice(0,6).forEach((t,i)=>b+='<text x="28" y="'+(124+i*22)+'" font-size="17" fill="#d9d6e4">'+(i+1)+'. '+xml(cut(t,24))+'</text>');
+  for(let i=0;i<22;i++)b+='<rect x="'+(180+i*4)+'" y="254" width="'+(i*7%3+1)+'" height="26" fill="#f4ead2"/>'}
+ else{b+='<rect width="300" height="300" fill="#f3e9d2"/><circle cx="150" cy="104" r="62" fill="#2a1d12"/><circle cx="150" cy="104" r="70" fill="none" stroke="#9c7b3c" stroke-width="3"/><g text-anchor="middle"><text x="150" y="130" font-size="74" font-style="italic" fill="#f3e9d2">'+xml([...o.artist][0]||'♪')+'</text><text x="150" y="215" font-size="42" font-weight="bold" fill="#2a1d12">Biografía</text><text x="150" y="246" font-size="23" fill="#7a5a26">y discografía</text><text x="150" y="278" font-size="18" fill="#2a1d12">'+xml(cut(o.artist,28))+'</text></g>'}
+ return'data:image/svg+xml,'+encodeURIComponent(b+'</svg>')}
+function peekTarget(){
+ if(document.hidden||$('zoom').open)return null;
+ if($('np').open){const s=songs.find(x=>x.id===cur);return s&&s.art?{el:$('npart'),s}:null}
+ if(document.querySelector('dialog[open]')||$('flow').hidden)return null;
+ const b=$('flow').querySelector('.mid'),s=b&&songs.find(x=>x.id===b.dataset.id),f=b&&b.querySelector('.face');
+ return s&&f&&f.firstChild?{el:f,s}:null}
+function paint3(el_,o,n){
+ if(el_.id==='npart'){el_.src=faceSrc(o,n);return}
+ let top=el_.querySelector('.turn');
+ if(!n){if(top)top.remove();return}
+ if(!top){top=el('img','turn');top.alt='';el_.append(top)}top.src=faceSrc(o,n)}
+function peekReset(){if(peekEl&&peekFace){const o=songs.find(x=>x.id===peekId);if(o)paint3(peekEl,o,0)}peekFace=0;peekEl=peekId=null;peekT=0}
+function peekTick(){
+ const t=peekTarget();
+ if(!t){if(!$('zoom').open)peekReset();return}
+ if(peekEl!==t.el||peekId!==t.s.id){peekReset();peekEl=t.el;peekId=t.s.id;return}
+ peekT+=.5;if(peekT<(peekFace?3.5:3)||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ peekT=0;const n=(peekFace+1)%(t.s.artist&&t.s.artist!=='Artista desconocido'?3:2),e=t.el,id=t.s.id;
+ const half=(a,b,ease)=>e.animate([a,b],{duration:380,easing:ease});
+ half({transform:'perspective(600px) rotateY(0) scale(1)',filter:'brightness(1)'},{transform:'perspective(600px) rotateY(90deg) scale(1.08)',filter:'brightness(1.7)'},'cubic-bezier(.55,0,.9,.45)').onfinish=()=>{
+  if(peekEl!==e||peekId!==id)return;peekFace=n;paint3(e,t.s,n);
+  half({transform:'perspective(600px) rotateY(-90deg) scale(1.08)',filter:'brightness(1.7)'},{transform:'perspective(600px) rotateY(0) scale(1)',filter:'brightness(1)'},'cubic-bezier(.1,.55,.25,1)')}}
+setInterval(peekTick,500);
+
 // ---------- Deslizar para cambiar de canción ----------
 let swx=0,swy=0,swOk=false;
 $('np').addEventListener('touchstart',e=>{swOk=e.touches.length===1&&!e.target.closest('input,button,img');if(swOk){swx=e.touches[0].clientX;swy=e.touches[0].clientY}},{passive:true});
@@ -1439,13 +1478,15 @@ const zoomSet=(on,fx=.5,fy=.5)=>{const b=$('zoomb');b.classList.toggle('big',on)
 $('npart').setAttribute('role','button');$('npart').setAttribute('aria-label','Ampliar carátula');$('npart').tabIndex=0;
 const NOART='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="500" height="500"><rect width="500" height="500" fill="#1d1d28"/><text x="250" y="320" font-size="200" fill="#8a8aa5" text-anchor="middle">♪</text></svg>');
 let zoomId=null,zx=null,zy=0,zSwiped=0;
-function zoomDraw(){if(!$('zoom').open||(typeof zBusy!=='undefined'&&zBusy))return;const x=songs.find(q=>q.id===cur);if(!x)return;const src=x.art||NOART;
+function zoomDraw(){if(!$('zoom').open||(typeof zBusy!=='undefined'&&zBusy))return;const x=zCur();if(!x)return;const src=x.art||NOART;
  if($('zoomi').getAttribute('src')!==src)$('zoomi').src=src;
- if(zoomId!==cur){zoomId=cur;zoomSet(false);zRun++;zShow(0)}
+ if(zoomId!==x.id){zoomId=x.id;zoomSet(false);zRun++;zShow(0)}
  $('zoomt').textContent=x.title+' · '+x.artist;
- const t=x.lyrics?lineNow():'';if($('zoomly').textContent!==t)$('zoomly').textContent=t}
+ const t=x.id===cur&&x.lyrics?lineNow():'';if($('zoomly').textContent!==t)$('zoomly').textContent=t}
 for(const ev of ['timeupdate','loadstart','loadedmetadata','seeked','play'])au.addEventListener(ev,()=>setTimeout(zoomDraw));
-$('npart').onclick=$('npart').onkeydown=e=>{if(e.key&&e.key!=='Enter')return;zoomId=cur;zoomSet(false);zShow(0);zTurning=false;$('zoom').showModal();zoomDraw()};
+function openCover(id,face){zPick=id===cur?null:id;zoomId=id;zoomSet(false);zRun++;zShow(face);zTurning=false;$('zoom').showModal();zoomDraw();if(face===1)backCover();if(face===2)artistPage()}
+$('zoom').addEventListener('close',()=>{zPick=null;peekReset()});
+$('npart').onclick=$('npart').onkeydown=e=>{if(e.key&&e.key!=='Enter')return;openCover(cur,peekFace)};
 const zNear=d=>{const v=queue.filter(i=>songs.some(x=>x.id===i)),i=v.indexOf(cur);return v.length<2||i<0?null:songs.find(x=>x.id===v[(i+d+v.length)%v.length])};
 let zp=0,zRaf=0;
 // p va de -1 (siguiente) a 1 (anterior); cada carátula gira, se aleja y se atenúa según su sitio
@@ -1459,7 +1500,7 @@ function zSides(){for(const[id,d] of [['zoomp',-1],['zoomn',1]]){const x=zNear(d
 function zGo(to,done){cancelAnimationFrame(zRaf);const from=zp,t0=performance.now(),ms=matchMedia('(prefers-reduced-motion:reduce)').matches?1:420;
  const f=t=>{const k=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-k,4);zPlace(from+(to-from)*e);if(k<1)zRaf=requestAnimationFrame(f);else done&&done()};zRaf=requestAnimationFrame(f)}
 let zt=0,zv=0,zlx=0,zBusy=null;
-$('zoomb').addEventListener('touchstart',e=>{zx=!zBusy&&e.touches.length===1&&!$('zoomb').classList.contains('big')?e.touches[0].clientX:null;if(zx===null)return;zy=e.touches[0].clientY;zlx=zx;zt=performance.now();zv=0;cancelAnimationFrame(zRaf);zSides()},{passive:true});
+$('zoomb').addEventListener('touchstart',e=>{zx=!zBusy&&!zPick&&e.touches.length===1&&!$('zoomb').classList.contains('big')?e.touches[0].clientX:null;if(zx===null)return;zy=e.touches[0].clientY;zlx=zx;zt=performance.now();zv=0;cancelAnimationFrame(zRaf);zSides()},{passive:true});
 $('zoomb').addEventListener('touchmove',e=>{if(zx===null)return;const t=e.touches[0],dx=t.clientX-zx;if(Math.abs(dx)<8&&!zp)return;
  const now=performance.now();zv=(t.clientX-zlx)/Math.max(1,now-zt);zlx=t.clientX;zt=now;zSwiped=Date.now();
  let p=Math.max(-1,Math.min(1,dx/$('zoomi').offsetWidth));if(!zNear(1))p*=.25;zPlace(p)},{passive:true});
@@ -1480,7 +1521,7 @@ $('zoomi').onclick=()=>{if(Date.now()-zSwiped<400)return;if($('zoomb').classList
 $('zmag').onclick=()=>zoomSet(!$('zoomb').classList.contains('big'));
 $('zback').onclick=()=>zTurn(2);
 $('zinfo').onclick=e=>{if(!e.target.closest('a,button,summary'))zTurn(0)};
-const zCur=()=>songs.find(q=>q.id===cur),known2=a=>a&&a!=='Artista desconocido';
+let zPick=null;const zId=()=>zPick||cur,zCur=()=>songs.find(q=>q.id===zId()),known2=a=>a&&a!=='Artista desconocido';
 const backs=new Map(),artists=new Map();
 const loadImg=u=>new Promise(ok=>{const i=new Image(),t=setTimeout(()=>ok(null),7000);i.onload=()=>{clearTimeout(t);ok(u)};i.onerror=()=>{clearTimeout(t);ok(null)};i.src=u});
 // foto real de la contraportada en Cover Art Archive (MusicBrainz)
