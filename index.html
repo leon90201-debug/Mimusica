@@ -122,7 +122,7 @@ dialog{max-height:85vh}summary{min-height:44px;line-height:44px;font-weight:600;
 :root[data-skin=glass]{--bg:#141633;--card:#242750;--fg:#fff;--mut:#c3c6ee;--acc:#b9a8ff;--on:#140f33;--line:#ffffff2e;color-scheme:dark}
 [data-skin=glass] body{background:radial-gradient(60% 40% at 10% 10%,#7b4dff99,transparent),radial-gradient(60% 40% at 100% 35%,#ff5fa277,transparent),radial-gradient(70% 45% at 30% 90%,#18c8ff66,transparent),#141633;background-attachment:fixed}
 [data-skin=glass] :is(.tab,#q,#list li){background:linear-gradient(135deg,#ffffff24,#ffffff0d);border:1px solid #ffffff38;box-shadow:inset 0 1px 0 #ffffff40;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:22px}
-[data-skin=glass] #list li{margin:8px 0;padding:0 8px}[data-skin=glass] .tab.on{background:#fff;color:#140f33}
+[data-skin=glass] #list li{margin:8px 0;padding:0 8px}[data-skin=glass] .tab.on{background:#fff!important;color:#140f33}
 [data-skin=glass] footer{background:#ffffff1c;backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px);border:1px solid #ffffff38;border-radius:28px 28px 0 0}
 dialog:not(#np)::before{content:"";display:block;width:44px;height:5px;border-radius:3px;background:var(--mut);opacity:.5;margin:0 auto 10px}
 h1,#head,dialog h2,dialog h3{cursor:pointer}
@@ -200,10 +200,16 @@ main{padding-bottom:calc(var(--foot,230px) + 24px)}
 #info h4{margin:10px 0 5px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
 #info p{margin:8px 0 0;color:var(--mut);overflow-wrap:anywhere}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{border:1px solid var(--line);border-radius:999px;padding:3px 10px}.chips b{color:var(--acc);font-weight:700}
+.ic{width:22px;height:22px;display:block;margin:auto;flex:none;pointer-events:none}
+.top{gap:6px}.top button{min-width:44px;width:44px;height:44px;padding:0;flex:none;display:grid;place-items:center}
+.ctl button{min-width:44px;min-height:44px;display:grid;place-items:center}
+#play .ic,.big .ic{width:28px;height:28px}
+#extra button{min-height:44px}#extra .ic{width:20px;height:20px;margin:0 auto 2px}
+@media (max-width:340px){#tabs{gap:3px}#tabs .tab{padding:0 3px;font-size:11px;letter-spacing:0!important}}
 </style>
 </head><body>
 <main>
-<div class="top"><h1>Mi música</h1><button id="fbtn" aria-label="Abrir carpeta">📁</button><button id="vbtn" aria-label="Videos">🎬</button><button id="find2" aria-label="Buscar y descargar música">🔍</button><button id="add" class="pri" aria-label="Añadir canciones">+</button><button id="menu" aria-label="Menú">☰</button></div>
+<div class="top"><h1>Mi música</h1><button id="fbtn" hidden></button><button id="vbtn" hidden></button><button id="find2" aria-label="Buscar y descargar música">🔍</button><button id="add" class="pri" aria-label="Añadir canciones">+</button><button id="menu" aria-label="Menú">☰</button></div>
 <input type="file" id="file" multiple accept="audio/*,.mp3,.m4a,.aac,.wav,.flac" hidden>
 <input id="q" type="search" placeholder="Buscar canción, artista o álbum" aria-label="Buscar">
 <div id="tabs"><button class="tab" data-t="all">Canciones</button><button class="tab" data-t="album">Álbumes</button><button class="tab" data-t="artist">Artistas</button><button class="tab" data-t="genre">Estilos</button><button class="tab" data-t="list">Listas</button></div>
@@ -242,11 +248,12 @@ main{padding-bottom:calc(var(--foot,230px) + 24px)}
 <dialog id="qd"><h2 id="qh" role="button" tabindex="0" title="Cerrar">A continuación <small>⌄ toca para cerrar</small></h2><ul id="ql"></ul><form method="dialog"><button class="pri">Cerrar</button></form></dialog>
 <dialog id="md"><h2>Copia de seguridad</h2><p>Guarda estilos, listas, favoritas y carátulas. No incluye el audio.</p>
 <button id="exp1" class="pri">Guardar copia</button> <button id="imp1">Restaurar copia</button><input type="file" id="impf" accept=".json,application/json" hidden><p id="bm" role="status"></p><form method="dialog"><button>Cerrar</button></form></dialog>
+<dialog id="addm"><h2>Añadir</h2><form method="dialog" class="menu"><button type="button" data-add="extf">Canciones</button><button type="button" data-add="fbtn">Carpeta completa</button><button type="button" data-add="vbtn">Videos</button><button class="pri">Cerrar</button></form></dialog>
 <dialog id="mn"><form method="dialog" class="menu">
 <h3>Apariencia</h3><button type="button" id="skinsel" aria-expanded="false" aria-controls="skins"></button><div id="skins" role="group" aria-label="Skin" hidden></div><label hidden>Skin <select id="skin"><option value="">Clásico</option><option value="fut">Futurista</option><option value="rock">Rockola retro</option><option value="synth">Retrofuturo</option><option value="ele">Elegance</option><option value="glass">Cristal</option></select></label>
-<h3>Biblioteca</h3><button id="fav" aria-pressed="false">♡ Solo favoritas</button><button id="sel">Seleccionar canciones</button><label>Ordenar <select id="sort"><option value="new">Recientes</option><option value="title">Título</option><option value="artist">Artista</option><option value="plays">Más escuchadas</option></select></label><button id="noart">Canciones sin carátula</button><button id="keepx" hidden></button><button id="space">Espacio usado</button><button id="retry">Reintentar carátulas</button><button id="alll">⬇︎ Descargar todas las letras</button><button id="dedupe">Quitar canciones repetidas</button>
-<h3>Sonido</h3><button id="eq">🎚 Ecualizador y efectos</button><label>Apagar <select id="sleep"><option value="0">Nunca</option><option value="15">En 15 min</option><option value="30">En 30 min</option><option value="60">En 60 min</option></select></label>
-<h3>Herramientas</h3><button id="outall">📤 Guardar canciones en Archivos</button><button id="more">Copia de seguridad</button><button id="test">Probar conexión</button>
+<h3>Biblioteca</h3><button id="fav" aria-pressed="false">♡ Solo favoritas</button><button id="sel">Seleccionar canciones</button><label>Ordenar <select id="sort"><option value="new">Recientes</option><option value="title">Título</option><option value="artist">Artista</option><option value="plays">Más escuchadas</option></select></label><button id="noart">Canciones sin carátula</button><button id="keepx" hidden></button><button id="space" hidden>Espacio usado</button><button id="retry">Reintentar carátulas</button><button id="alll">Descargar todas las letras</button><button id="dedupe">Quitar canciones repetidas</button>
+<h3>Sonido</h3><button id="eq" hidden></button><label>Apagar <select id="sleep"><option value="0">Nunca</option><option value="15">En 15 min</option><option value="30">En 30 min</option><option value="60">En 60 min</option></select></label>
+<h3>Herramientas</h3><button id="outall">Guardar canciones en Archivos</button><button id="more">Copia de seguridad</button><button id="test">Probar conexión</button>
 <button class="pri">Cerrar</button></form></dialog>
 <dialog id="sd"><h2>Buscar música</h2>
 <input id="sq" type="search" class="in" placeholder="Canción o artista" aria-label="Canción o artista">
@@ -321,7 +328,7 @@ function render(){
  }else{
   const k=[tab,group,$('q').value,$('sort').value,onlyFav,noArt].join('|');if(k!==listKey){listKey=k;shown=STEP}
   tail.disconnect();$('list').replaceChildren(...v.slice(0,shown).map(row));sentinel(v);
-  $('msg').textContent=!songs.length?'Aún no hay canciones. Toca “Añadir canciones” y elígelas desde la app Archivos.':!v.length?'Sin resultados.':v.length+(v.length===1?' canción':' canciones');
+  $('msg').textContent=!songs.length?'Aún no hay canciones. Toca ＋ y elige “Canciones” desde la app Archivos.':!v.length?'Sin resultados.':v.length+(v.length===1?' canción':' canciones');
  }
 }
 function ask(html,del,info){const okb=$('form').querySelector('[value=ok]'),nob=$('form').querySelector('[value=no]');okb.hidden=!!info;nob.textContent=info?'Cerrar':'Cancelar';$('fields').innerHTML=html;$('del').hidden=!del;$('dlg').returnValue='';$('dlg').showModal();return new Promise(ok=>$('dlg').onclose=()=>{if(!$('dlg').open)ok($('dlg').returnValue==='ok')})}
@@ -381,7 +388,8 @@ function step(d){
  const v=queue.filter(i=>songs.some(s=>s.id===i));if(!v.length)return;
  const i=v.indexOf(cur);play(v[i<0?0:(i+d+v.length)%v.length]);
 }
-$('add').onclick=()=>$('extf').click();
+$('add').onclick=()=>$('addm').showModal();
+for(const b of document.querySelectorAll('[data-add]'))b.onclick=()=>{$('addm').close();$(b.dataset.add).click()};
 $('file').onchange=async e=>{
  const files=[...e.target.files];let i=0,failed=0,dups=0;const broken=[],added=[];$('msg').textContent='Comprobando…';await signAll();
  for(const f of files){
@@ -1213,6 +1221,20 @@ let downOut=null; // el toque debe empezar y terminar fuera (así no se cierra a
 document.addEventListener('pointerdown',e=>{const d=e.target;downOut=d.tagName==='DIALOG'&&outside(d,e)?d:null;
  if(!$('info').hidden&&!e.target.closest('#info,#infobar,dialog'))infoOpen(false)},true);
 document.addEventListener('click',e=>{const d=e.target;if(d===downOut&&d.open&&outside(d,e))d.close('');downOut=null});
+
+// ---------- un solo juego de iconos ----------
+const svg=(d,fill)=>'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="'+(fill?'currentColor':'none')+'" stroke="currentColor" stroke-width="'+(fill?1:1.8)+'" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>';
+const ICONS={search:svg('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>'),plus:svg('<path d="M12 5v14M5 12h14"/>'),menu:svg('<path d="M4 7h16M4 12h16M4 17h16"/>'),
+ play:svg('<path d="M8 5.5v13l10.5-6.5z"/>',1),pause:svg('<path d="M7.5 5h3v14h-3zM13.5 5h3v14h-3z"/>',1),prev:svg('<path d="M18 6v12l-9-6zM6 6h2v12H6z"/>',1),next:svg('<path d="M6 6v12l9-6zM16 6h2v12h-2z"/>',1),
+ shuf:svg('<path d="M3 7h4l9 10h5M3 17h4l9-10h5M18 4l3 3-3 3M18 14l3 3-3 3"/>'),rep:svg('<path d="M17 3l3 3-3 3M20 6H8a4 4 0 0 0-4 4v1M7 21l-3-3 3-3M4 18h12a4 4 0 0 0 4-4v-1"/>'),
+ mic:svg('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>'),eq:svg('<path d="M6 4v16M12 4v16M18 4v16M3.5 9h5M9.5 15h5M15.5 8h5"/>'),vol:svg('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>')};
+const put=(b,k)=>{if(b)b.insertAdjacentHTML('afterbegin',ICONS[k])};
+for(const[id,k] of [['find2','search'],['add','plus'],['menu','menu'],['shuf','shuf'],['rep','rep']]){$(id).textContent='';put($(id),k)}
+for(const[id,k] of [['kar','mic'],['fxb','eq'],['volb','vol']]){const b=$(id);for(const n of [...b.childNodes])if(n.nodeType===3)n.remove();put(b,k)}
+// ▶︎ / ❚❚ se siguen escribiendo como texto en varios sitios: se cambian por el icono
+const GLYPH={'▶︎':'play','❚❚':'pause','⏮︎':'prev','⏭︎':'next'};
+for(const b of [$('play'),$('npp'),$('prev'),$('next'),...document.querySelectorAll('#np [data-p]:not(#npp)')]){
+ const draw=()=>{const k=GLYPH[b.textContent.trim()];if(k)b.innerHTML=ICONS[k]};new MutationObserver(draw).observe(b,{childList:true});draw()}
 addEventListener('online',()=>lookup(songs));
 
 // Archivos muy largos (popurrís, mezclas): se reproducen, pero no se analizan para no agotar la memoria
@@ -1516,7 +1538,7 @@ const MIME={mp3:'audio/mpeg',m4a:'audio/mp4',m4b:'audio/mp4',mp4:'audio/mp4',aac
 // deja solo la música (también de subcarpetas) y corrige el tipo si el iPhone no lo indica
 const onlyAudio=list=>list.flatMap(f=>{if(f.name.startsWith('.'))return[];const m=MIME[f.name.split('.').pop().toLowerCase()];if(f.type.startsWith('audio/'))return[f];return m?[new File([f],f.name,{type:m,lastModified:f.lastModified})]:[]});
 const picked=(e,empty)=>{const all=[...e.target.files];e.target.value='';if(!all.length)return;const files=onlyAudio(all);if(!files.length){$('msg').textContent=empty;return}external(files)};
-$('extf').onchange=e=>picked(e,'Ahí no encontré música. Los videos se añaden con 🎬.');
+$('extf').onchange=e=>picked(e,'Ahí no encontré música. Los videos se añaden con ＋ → Videos.');
 $('folder').onchange=e=>picked(e,'No encontré música en esa carpeta.');
 $('keepx').onclick=async()=>{$('mn').close();let n=0,dup=0;const list=songs.filter(x=>x.temp);await signAll();
  for(const o of list){$('msg').textContent='Copiando '+(n+dup+1)+' de '+list.length+'…';
