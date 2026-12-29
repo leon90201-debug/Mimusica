@@ -539,7 +539,7 @@ $('rep').onclick=()=>toggle('rep',repeat=!repeat);
 $('play').onclick=()=>{if(!cur)return step(1);au.paused?au.play():au.pause()};
 $('next').onclick=()=>step(1);$('prev').onclick=()=>au.currentTime>3?au.currentTime=0:step(-1);
 au.onplay=au.onpause=()=>{$('play').textContent=au.paused?'▶︎':'❚❚';$('play').setAttribute('aria-label',au.paused?'Reproducir':'Pausa')};
-au.onended=()=>repeat?(au.currentTime=0,au.play()):step(1);
+au.onended=()=>repeat?(au.currentTime=(trimOn&&songs.find(q=>q.id===cur)?.trim?.[0])||0,au.play()):step(1);
 au.ontimeupdate=()=>{$('cur').textContent=fmt(au.currentTime);$('dur').textContent=fmt(au.duration);$('seek').value=au.duration?au.currentTime/au.duration*1000:0};
 $('seek').oninput=e=>{if(au.duration)au.currentTime=e.target.value/1000*au.duration};
 if('mediaSession'in navigator){const h=(a,f)=>{try{navigator.mediaSession.setActionHandler(a,f)}catch(e){}};h('play',()=>au.play());h('pause',()=>au.pause());h('nexttrack',()=>step(1));h('previoustrack',()=>step(-1));h('seekto',d=>au.currentTime=d.seekTime)}
@@ -599,7 +599,7 @@ function build(){
   ac.audioWorklet.addModule(u).then(()=>{N.ex=new AudioWorkletNode(ac,'expander',{outputChannelCount:[2],channelCount:2,channelCountMode:'explicit'});apply()}).catch(()=>$('fxm').textContent='El expansor no está disponible aquí.')}
 }
 function apply(){
- try{localStorage.setItem('fx2',JSON.stringify(fx))}catch(e){}
+ try{localStorage.setItem('fx2',JSON.stringify(fxTemp?{...fx,on:false}:fx))}catch(e){}
  au.preservesPitch=au.webkitPreservesPitch=true;au.defaultPlaybackRate=au.playbackRate=fx.speed/100;
  if(!N)return;const on=fx.on,t=ac.currentTime,set=(p,v)=>p.setTargetAtTime(v,t,.02);
  set(N.kdry.gain,kar?0:1);set(N.kwet.gain,kar?1:0);au.volume=1;set(N.master.gain,userVol);
@@ -648,7 +648,7 @@ const TOG=['on','comp','exp','norm','lim','mono'];
 function paint(){for(const k of TOG)$(k).checked=fx[k];$('preset').value=fx.preset;sliders.forEach(f=>f())}
 $('preset').onchange=e=>{fx.preset=e.target.value;if(PRE[fx.preset])fx.g=[...PRE[fx.preset]];paint();apply()};
 $('cpre').onchange=e=>{const p=CPRE[e.target.value];if(!p)return;CK.forEach((k,i)=>fx[k]=p[i]);fx.comp=true;paint();apply()};
-for(const k of TOG)$(k).onchange=e=>{fx[k]=e.target.checked;if(k==='on'){build();$('fxm').textContent=!fx.on&&ac?'Cierra y vuelve a abrir la app para recuperar la reproducción normal.':''}apply();if(k==='norm'||k==='on')level()};
+for(const k of TOG)$(k).onchange=e=>{fx[k]=e.target.checked;if(k==='on'){fxTemp=false;build();$('fxm').textContent=!fx.on&&ac?'Cierra y vuelve a abrir la app para recuperar la reproducción normal.':''}apply();if(k==='norm'||k==='on')level()};
 $('reset').onclick=()=>{fx={...DEF,g:[...PRE.Plano],on:fx.on};$('cpre').value='Elegir…';paint();apply();level()};
 $('eq').onclick=()=>$('fxd').showModal();
 document.addEventListener('click',()=>{if(fx.on)build()},true);
@@ -850,7 +850,7 @@ function drawQueue(){
 }
 $('npq').onclick=()=>{drawQueue();$('qd').showModal()};
 $('more').onclick=()=>{$('bm').textContent='';$('md').showModal()};
-const KEEP=['file','hue','title','artist','genre','album','track','pos','lyrics','lists','fav','plays','art','off','size','fmt','stars'];
+const KEEP=['file','hue','title','artist','genre','album','track','pos','lyrics','lists','fav','plays','art','off','size','fmt','stars','orig'];
 $('exp1').onclick=async()=>{
  const data=JSON.stringify(songs.filter(s=>!s.temp).map(s=>Object.fromEntries(KEEP.map(k=>[k,s[k]])))),f=new File([data],'mi-musica-copia.json',{type:'application/json'});
  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==='AbortError')return}
@@ -1290,8 +1290,9 @@ $('np').addEventListener('touchend',e=>{
 
 // ---------- Efectos, karaoke y volumen en la barra de abajo ----------
 const volFree=(()=>{try{au.volume=.5;const ok=au.volume===.5;au.volume=1;return ok}catch(e){return false}})();
+let fxTemp=false;
 function engine(){ // el karaoke (y el volumen en iPhone) necesitan el motor de efectos
- const was=fx.on;fx.on=true;build();if(!ac){fx.on=was;return false}paint();apply();if(!was)level();return true}
+ const was=fx.on;fx.on=true;if(!was)fxTemp=true;build();if(!ac){fx.on=was;fxTemp=false;return false}paint();apply();if(!was)level();return true}
 $('fxb').onclick=()=>$('fxd').showModal();
 let karT;
 function karShow(){$('kar').setAttribute('aria-pressed',kar);$('kar').classList.toggle('on',kar)}
@@ -1647,8 +1648,11 @@ document.addEventListener('click',e=>{if(!selecting||window.dragging||document.q
  $('bDone').click()});
 document.body.style.minHeight='100vh';
 // ---------- corregir títulos ----------
-const TKEEP=/en vivo|en directo|live|remix|mix\b|versi[oó]n|version|ac[uú]stic|acoustic|instrumental|karaoke|feat|ft\.|parte|part\b|pt\.|reprise|demo|cover|extended|radio edit|\bII+\b/i;
-const JUNK=/official|oficial|video|clip|audio|lyrics?|letra|\bhd\b|\bhq\b|4k|\bmv\b|kbps|descarg|download|remaster|full album|visualizer|www\.|\.(com|net|org)\b/i;
+const TKEEP=/\b(en vivo|en directo|live|remix|mix|versi[oó]n|version|ac[uú]stico?|acoustic|instrumental|karaoke|feat|parte|part|reprise|demo|cover|extended|radio edit|II+)\b|\b(ft|pt)\./i;
+const JW='official|oficial|video ?clip|video|audio|lyrics?|letra|hd|hq|4k|mv|kbps|descargar?|download|remaster(?:ed|izado)?|full album|visualizer';
+const JUNK=new RegExp('\\b('+JW+')\\b|www\\.|\\.(com|net|org)\\b','i');
+// un trozo solo es basura si no queda nada más que palabras de relleno
+const onlyJunk=x=>JUNK.test(x)&&!x.replace(new RegExp('\\b('+JW+'|music|musical|con|full|completo)\\b','gi'),'').replace(/[\s\d.()\[\]]+/g,'');
 function fixTitle(o,all){
  let t=String(o.title||''),artist=o.artist;
  t=t.replace(/\.(mp3|m4a|aac|wav|flac|ogg)$/i,'').replace(/_+/g,' ');
@@ -1656,11 +1660,11 @@ function fixTitle(o,all){
  for(let i=0;i<3;i++)t=t.replace(/\s*[([{【][^()[\]{}【】]*[)\]}】]/g,m=>drop(m)?'':m);
  t=t.replace(/\s*[([{【][^)\]}】]*$/,m=>drop(m)?'':m);
  t=t.replace(/\b(https?:\/\/\S+|www\.\S+|[\w-]+\.(com|net|org)\b)/gi,'').replace(/\b\d{2,3} ?kbps\b/gi,'');
- t=t.replace(/^\s*(\d{1,3}\s*[.)_]\s*|\d{1,3}\s+-\s+|0\d\s*-?\s*)(?=\S)/,'');
+ t=t.replace(/^\s*(\d{1,3}\s*[)_]\s*|\d{1,3}\s*\.(?!\d)\s*|\d{1,3}\s+-\s+|0\d(\s*-\s*|\s+))(?=\S)/,'');
  let p=t.split(/\s+[-–—|]\s+|\s*\|\s*/).map(x=>x.trim()).filter(Boolean);
- p=p.filter((x,i)=>i===0||!(JUNK.test(x)||all&&TKEEP.test(x)));
+ p=p.filter((x,i)=>i===0||!(onlyJunk(x)||all&&TKEEP.test(x)));
  if(p.length>1){const known=artist&&artist!=='Artista desconocido';
-  if(known&&norm(p[0])===norm(artist))p.shift();else if(known&&norm(p[p.length-1])===norm(artist))p.pop();else if(!known)artist=p.shift()}
+  if(known&&norm(p[0])===norm(artist))p.shift();else if(known&&norm(p[p.length-1])===norm(artist))p.pop();else if(!known&&!p.slice(1).some(x=>TKEEP.test(x)||/^\d+$/.test(x)))artist=p.shift()}
  t=p.join(' - ');
  t=t.replace(/\s+(official( music)? video|video oficial|audio oficial|official audio|lyric video|con letra|full hd)\s*$/i,'');
  if(all)t=t.replace(/\s+(feat\.?|ft\.?)\s.*$/i,'');
@@ -1733,6 +1737,7 @@ $('trim').onchange=()=>{trimOn=+$('trim').checked;keepOpt('trim',trimOn);ahead()
 $('xfon').onchange=()=>{xfOn=+$('xfon').checked;keepOpt('xfon',xfOn);if(xfOn)xfReady();else stopTail();optShow();ahead()};
 $('xfs').oninput=()=>{xfSec=+$('xfs').value;keepOpt('xfs',xfSec);optShow()};
 optShow();
+for(const id of ['seek','nps'])$(id).addEventListener('input',stopTail);
 addEventListener('online',()=>lookup(songs));
 
 // Archivos muy largos (popurrís, mezclas): se reproducen, pero no se analizan para no agotar la memoria
