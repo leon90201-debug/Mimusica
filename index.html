@@ -329,6 +329,7 @@ html[data-skin=rock]::before,html[data-skin=rock]::after{width:11px;box-shadow:0
 .opt{display:flex;gap:10px;align-items:center;min-height:40px}.opt input{width:22px;height:22px;flex:none;accent-color:var(--acc)}#xfs{width:100%;accent-color:var(--acc)}#ttl2{list-style:none;padding:0;margin:8px 0;max-height:45vh;overflow:auto}#ttl2 li{display:flex;gap:10px;align-items:center;padding:6px 0}#ttl2 li div{flex:1;min-width:0}#ttl2 small{display:block;overflow-wrap:anywhere;opacity:.65;text-decoration:line-through}#ttl2 .in{width:100%;box-sizing:border-box}
 .face{position:relative}.face img.turn{position:absolute;inset:0;z-index:1}#npart{box-shadow:0 0 0 1px #fff5,0 8px 20px #000b}
 #zbar>div{display:flex;gap:10px}#zmag{min-width:0!important}#zvb{color:#fff;font-size:14px;min-height:44px}#zinfo dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:14px}#zinfo dt{opacity:.55}#zinfo dd{margin:0;overflow-wrap:anywhere}#zinfo h5{margin:14px 0 4px;font-size:14px}.zvid{align-self:flex-start;border:1px solid #fff6;border-radius:999px;padding:8px 18px;color:#fff;margin:4px 0}#ytp{aspect-ratio:16/9;width:100%;background:#000;border-radius:10px;overflow:hidden}#ytp[hidden]{display:none}#ytp iframe{width:100%;height:100%;border:0}#ytl{list-style:none;padding:0;max-height:30vh;overflow:auto}#ytl button{width:100%;text-align:left;min-height:40px}#yt .bar{display:flex;gap:8px}#ytu{flex:1;min-width:0}#yts{color:var(--acc)}
+#ytacts[hidden]{display:none}#yc .in{width:100%;box-sizing:border-box;margin:4px 0 10px}#yc ol{padding-left:20px;font-size:14px;line-height:1.6}#yc a{color:var(--acc)}#ycd{margin-top:8px}
 </style>
 </head><body>
 <main>
@@ -369,7 +370,7 @@ html[data-skin=rock]::before,html[data-skin=rock]::after{width:11px;box-shadow:0
 <input type="range" id="nps" min="0" max="1000" value="0" aria-label="Posición"><div class="times"><span id="npc">0:00</span><span id="npd">0:00</span></div>
 <div class="row ctl" style="justify-content:space-around"><button class="big" data-p="prev" aria-label="Anterior">⏮︎</button><button class="big" data-p="play" id="npp" aria-label="Reproducir o pausar">▶︎</button><button class="big" data-p="next" aria-label="Siguiente">⏭︎</button></div></div></dialog>
 <dialog id="zoom" aria-label="Carátula ampliada"><div id="zbar"><div><button type="button" id="zvb">▶ Video</button><button type="button" id="zmag" aria-label="Acercar la imagen">🔍 Acercar</button></div><span id="zdots" aria-hidden="true"></span><button type="button" id="zoomx" aria-label="Cerrar">✕</button></div><div id="zoomb"><img id="zoomp" class="side" alt=""><img id="zoomi" alt="Carátula ampliada"><img id="zoomn" class="side" alt=""></div><div id="zback" class="zface" hidden></div><div id="zinfo" class="zface" hidden></div><p id="zoomly" aria-live="off"></p><p id="zoomt"></p></dialog>
-<dialog id="tt" aria-labelledby="tth"><h2 id="tth">Corregir títulos</h2><label class="opt"><input type="checkbox" id="ttall"> Quitar también “En vivo”, “Remix”, “feat.” y versiones</label><p id="ttm" role="status"></p><ul id="ttl2"></ul><button type="button" id="ttgo" class="pri">Corregir las marcadas</button> <button type="button" id="ttundo">Deshacer correcciones</button><form method="dialog"><button>Cerrar</button></form></dialog><dialog id="yt" aria-labelledby="yth"><h2 id="yth">Videos</h2><div id="ytp" hidden></div><p id="ytm" role="status"></p><ul id="ytl"></ul><div class="bar"><input id="ytu" class="in" type="url" inputmode="url" placeholder="Pega un enlace de YouTube" aria-label="Enlace de YouTube"><button type="button" id="ytgo" class="pri">Ver</button></div><p><a id="yts" target="_blank" rel="noopener">Buscar en YouTube ↗</a></p><form method="dialog"><button autofocus>Cerrar</button></form></dialog><dialog id="pd" aria-labelledby="pdh"><h2 id="pdh"></h2><p id="pdm" role="status"></p><button type="button" id="pdgo" class="pri" hidden></button><ul id="pdl"></ul><form method="dialog"><button>Cerrar</button></form></dialog>
+<dialog id="tt" aria-labelledby="tth"><h2 id="tth">Corregir títulos</h2><label class="opt"><input type="checkbox" id="ttall"> Quitar también “En vivo”, “Remix”, “feat.” y versiones</label><p id="ttm" role="status"></p><ul id="ttl2"></ul><button type="button" id="ttgo" class="pri">Corregir las marcadas</button> <button type="button" id="ttundo">Deshacer correcciones</button><form method="dialog"><button>Cerrar</button></form></dialog><dialog id="yt" aria-labelledby="yth"><h2 id="yth">Videos</h2><div id="ytp" hidden></div><p id="ytm" role="status"></p><ul id="ytl"></ul><div class="bar" id="ytacts"><button type="button" id="ytother">Otro video</button><button type="button" id="ytdel">🗑 Quitar enlace</button></div><details id="ytman"><summary>Poner un enlace distinto</summary><div class="bar"><input id="ytu" class="in" type="url" inputmode="url" placeholder="Pega un enlace de YouTube" aria-label="Enlace de YouTube"><button type="button" id="ytgo" class="pri">Ver</button></div></details><p><a id="yts" target="_blank" rel="noopener">Buscar en YouTube ↗</a></p><form method="dialog"><button autofocus>Cerrar</button></form></dialog><dialog id="yc" aria-labelledby="ych"><h2 id="ych">Videos automáticos</h2><p id="ycn" role="status"></p><p>Los videos se buscan solos, <b>sin clave</b>, en YouTube (canciones conocidas) y Dailymotion.</p><button type="button" id="ycgo" class="pri">Buscar ahora</button><details><summary>Opcional: clave de YouTube</summary><input id="yck" class="in" type="password" autocomplete="off" placeholder="Clave de YouTube (AIza…)" aria-label="Clave de YouTube"><button type="button" id="ycs" class="pri">Guardar clave y buscar</button><details><summary>Cómo conseguirla</summary><ol><li>Entra en <a href="https://console.cloud.google.com/" target="_blank" rel="noopener">console.cloud.google.com</a> con tu cuenta de Google.</li><li>Crea un proyecto nuevo. No actives la facturación.</li><li>En “APIs y servicios” → “Biblioteca”, busca <b>YouTube Data API v3</b> y habilítala.</li><li>En “Credenciales” → “Crear credenciales” → “Clave de API”.</li><li>En las restricciones de la clave elige “Sitios web”, escribe <b>https://leon90201-debug.github.io/*</b> y limita la clave a YouTube Data API v3.</li><li>Copia la clave y pégala aquí.</li></ol></details></details><button type="button" id="ycd">Borrar todos los enlaces</button><form method="dialog"><button autofocus>Cerrar</button></form></dialog><dialog id="pd" aria-labelledby="pdh"><h2 id="pdh"></h2><p id="pdm" role="status"></p><button type="button" id="pdgo" class="pri" hidden></button><ul id="pdl"></ul><form method="dialog"><button>Cerrar</button></form></dialog>
 <dialog id="ls" aria-labelledby="lsh"><h2 id="lsh">Buscar en las letras</h2><input id="lsq" type="search" class="in" placeholder="Palabras de la canción" aria-label="Palabras de la canción" autocomplete="off"><p id="lsm" role="status"></p><ul id="lsl"></ul><button type="button" id="lsget" class="tab" hidden></button><form method="dialog"><button>Cerrar</button></form></dialog>
 <dialog id="qd"><h2 id="qh" role="button" tabindex="0" title="Cerrar">A continuación <small>⌄ toca para cerrar</small></h2><ul id="ql"></ul><form method="dialog"><button class="pri">Cerrar</button></form></dialog>
 <dialog id="md"><h2>Copia de seguridad</h2><p><b>Completa:</b> música, carátulas, letras, listas y favoritas en un ZIP (los videos no).</p><button id="expf" class="pri">Guardar copia completa</button><p><b>Ligera:</b> solo los datos, sin el audio.</p>
@@ -379,7 +380,7 @@ html[data-skin=rock]::before,html[data-skin=rock]::after{width:11px;box-shadow:0
 <h3>Apariencia</h3><button type="button" id="skinsel" aria-expanded="false" aria-controls="skins"></button><div id="skins" role="group" aria-label="Skin" hidden></div><label hidden>Skin <select id="skin"><option value="">Clásico</option><option value="fut">Futurista</option><option value="rock">Rockola años 40</option><option value="synth">Retrofuturo</option><option value="ele">Elegance</option></select></label>
 <h3>Biblioteca</h3><details id="libd"><summary>Opciones de biblioteca</summary><button id="fav" aria-pressed="false" hidden>♡ Solo favoritas</button><button id="sel">Seleccionar canciones</button><label hidden>Ordenar <select id="sort"><option value="new">Recientes</option><option value="title">Título</option><option value="artist">Artista</option><option value="plays">Más escuchadas</option><option value="last">Escuchadas hace poco</option><option value="album">Álbum</option><option value="genre">Estilo</option><option value="stars">Mejor valoradas</option></select></label><button id="noart">Canciones sin carátula</button><button id="keepx" hidden></button><button id="space" hidden>Espacio usado</button><button id="retry">Reintentar carátulas</button><button id="alll">Descargar todas las letras</button><button id="dedupe">Quitar canciones repetidas</button></details>
 <h3>Sonido</h3><button id="eq" hidden></button><label>Apagar <select id="sleep"><option value="0">Nunca</option><option value="15">En 15 min</option><option value="30">En 30 min</option><option value="60">En 60 min</option></select></label>
-<h3>Herramientas</h3><button type="button" id="ttl">✏️ Corregir títulos</button><label class="opt"><input type="checkbox" id="trim"> Saltar silencios al inicio y final</label><label class="opt"><input type="checkbox" id="xfon"> Mezclar el final de una canción con la siguiente</label><label id="xfl" hidden>Segundos de mezcla: <b id="xfv"></b><input type="range" id="xfs" min="1" max="12" step="1" aria-label="Segundos de mezcla"></label><small id="xfn" hidden></small><button id="outall">Guardar canciones en Archivos</button><button id="more">Copia de seguridad</button><button id="test">Probar conexión</button>
+<h3>Herramientas</h3><button type="button" id="ttl">✏️ Corregir títulos</button><button type="button" id="ytcfg">🎬 Videos automáticos</button><label class="opt"><input type="checkbox" id="trim"> Saltar silencios al inicio y final</label><label class="opt"><input type="checkbox" id="xfon"> Mezclar el final de una canción con la siguiente</label><label id="xfl" hidden>Segundos de mezcla: <b id="xfv"></b><input type="range" id="xfs" min="1" max="12" step="1" aria-label="Segundos de mezcla"></label><small id="xfn" hidden></small><button id="outall">Guardar canciones en Archivos</button><button id="more">Copia de seguridad</button><button id="test">Probar conexión</button>
 <button class="pri">Cerrar</button></form></dialog>
 <dialog id="sd"><h2>Buscar música</h2>
 <input id="sq" type="search" class="in" placeholder="Canción o artista" aria-label="Canción o artista">
@@ -852,7 +853,7 @@ function drawQueue(){
 }
 $('npq').onclick=()=>{drawQueue();$('qd').showModal()};
 $('more').onclick=()=>{$('bm').textContent='';$('md').showModal()};
-const KEEP=['file','hue','title','artist','genre','album','track','pos','lyrics','lists','fav','plays','art','off','size','fmt','stars','orig','yt'];
+const KEEP=['file','hue','title','artist','genre','album','track','pos','lyrics','lists','fav','plays','art','off','size','fmt','stars','orig','yt','ytNo','ytTry'];
 $('exp1').onclick=async()=>{
  const data=JSON.stringify(songs.filter(s=>!s.temp).map(s=>Object.fromEntries(KEEP.map(k=>[k,s[k]])))),f=new File([data],'mi-musica-copia.json',{type:'application/json'});
  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==='AbortError')return}
@@ -1283,7 +1284,7 @@ $('npart0').onclick=async()=>{const s=songs.find(x=>x.id===cur);$('np').close();
 // ---------- videos de YouTube dentro de la app ----------
 const ytId=u=>(String(u).match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/)||[])[1];
 function ytShow(path){
- const f=el('iframe');f.src='https://www.youtube-nocookie.com/embed/'+path+(path.includes('?')?'&':'?')+'playsinline=1&rel=0';f.title='Video de YouTube';
+ const f=el('iframe'),dm=path.startsWith('dm:');f.src=dm?'https://geo.dailymotion.com/player.html?video='+encodeURIComponent(path.slice(3)):'https://www.youtube-nocookie.com/embed/'+path+(path.includes('?')?'&':'?')+'playsinline=1&rel=0';f.title=dm?'Video de Dailymotion':'Video de YouTube';
  f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';
  $('ytp').hidden=false;$('ytp').replaceChildren(f);au.pause()}
 // canal oficial del artista según Wikidata
@@ -1294,26 +1295,87 @@ async function ytChannel(name){
  const d=await getJSON(api+'action=wbgetentities&props=claims&ids='+ids.join('|'));
  for(const id of ids){const c=((d.entities||{})[id]||{}).claims||{},ch=c.P434&&c.P2397&&c.P2397[0].mainsnak.datavalue;if(ch&&/^UC[\w-]{22}$/.test(ch.value))return ch.value}
  return null}
+// ---------- el video de cada canción se busca solo ----------
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||'';v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){return''}};
+const today=()=>new Date().toISOString().slice(0,10);
+let ytKey=ls('ytkey'),ytFull=ls('ytfull'),ytErr='',ytBusy=false;
+const apiOn=()=>!!ytKey&&ytFull!==today();
+async function ytSearch(o){
+ const t=fixTitle(o,false),q=(known2(t.artist)?t.artist+' ':'')+t.title;
+ const r=await fetch('https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=5&q='+encodeURIComponent(q)+'&key='+encodeURIComponent(ytKey));
+ const d=await r.json();
+ if(!r.ok){const why=JSON.stringify(d.error||{});if(/quota|rateLimit/i.test(why)){ytFull=today();ls('ytfull',ytFull);ytErr='Se llegó al límite de hoy. Sigo mañana.'}else ytErr='YouTube no aceptó la clave. Revísala.';throw new Error(ytErr)}
+ ytErr='';const l=(d.items||[]).filter(x=>x.id&&x.id.videoId&&!(o.ytNo||[]).includes(x.id.videoId));
+ const hit=l.find(x=>norm(x.snippet&&x.snippet.title||'').includes(norm(t.title)))||l[0];return hit?hit.id.videoId:''}
+async function freeSearch(o){ // sin clave: TheAudioDB, Wikidata y Dailymotion
+ const t=fixTitle(o,false);if(!known2(t.artist))return'';
+ const no=o.ytNo||[],free=id=>id&&!no.includes(id);let ok=0;
+ for(const find of [async()=>{const d=await getJSON(TADB+'searchtrack.php?s='+encodeURIComponent(t.artist)+'&t='+encodeURIComponent(t.title));return(d.track||[]).map(v=>ytId(v.strMusicVid))},
+   ()=>wdSong(t),()=>dmSearch(t)]){
+  try{const hit=(await find()).find(free);ok++;if(hit)return hit}catch(e){}}
+ if(!ok)throw new Error('sin conexión');return''}
+// video de YouTube anotado en Wikidata para canciones conocidas
+async function wdSong(t){
+ const api='https://www.wikidata.org/w/api.php?format=json&origin=*&';
+ const f=await getJSON(api+'action=wbsearchentities&type=item&language=es&uselang=es&limit=10&search='+encodeURIComponent(t.title));
+ const ids=(f.search||[]).filter(r=>norm(r.description||'').includes(norm(t.artist))).map(r=>r.id);if(!ids.length)return[];
+ const d=await getJSON(api+'action=wbgetentities&props=claims&ids='+ids.join('|'));
+ return ids.flatMap(id=>(((d.entities||{})[id]||{}).claims?.P1651||[]).map(c=>c.mainsnak.datavalue&&c.mainsnak.datavalue.value)).filter(v=>/^[\w-]{11}$/.test(v))}
+// Dailymotion: búsqueda pública, sin clave; solo se acepta si coinciden canción y artista
+async function dmSearch(t){
+ const d=await getJSON('https://api.dailymotion.com/videos?fields=id,title,duration,owner.screenname&limit=15&search='+encodeURIComponent(t.artist+' '+t.title));
+ const flat=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim(),title=flat(t.title),artist=flat(t.artist),extra=/karaoke|cover|tutorial|reaccion|reaction|instrumental|remix|8d/;
+ const l=(d.list||[]).filter(v=>{const n=flat(v.title);return(' '+n+' ').includes(' '+title+' ')&&(n+' '+flat(v['owner.screenname']||'')).includes(artist)&&v.duration>90&&v.duration<600&&!(extra.test(n)&&!extra.test(title))});
+ const off=v=>/oficial|official/i.test(v.title)?0:1;
+ return l.sort((a,b)=>off(a)-off(b)).map(v=>'dm:'+v.id)}
+// guarda el video en la canción; devuelve true si consultó sin errores
+async function autoVideo(o){
+ if(o.yt||o.temp)return true;const how=apiOn()?'api':'free2';
+ if(o.ytTry==='off'||o.ytTry==='api'||o.ytTry===how)return true;
+ try{const id=how==='api'?await ytSearch(o):await freeSearch(o);if(id&&!o.yt)o.yt=id;o.ytTry=how;await save([o]);return true}catch(e){return false}}
+const ytPending=()=>songs.filter(o=>!o.yt&&!o.temp&&o.ytTry!=='off'&&o.ytTry!=='api'&&o.ytTry!==(apiOn()?'api':'free2'));
+function ytCount(){const n=songs.filter(o=>o.yt).length;$('ycn').textContent=n+' de '+songs.length+' canciones con video.'+(ytErr?' '+ytErr:ytBusy?' Buscando…':'')}
+async function ytSweep(){
+ if(ytBusy||!navigator.onLine)return;ytBusy=true;let bad=0;
+ try{for(const o of ytPending()){if(bad>2||!navigator.onLine)break;if(!songs.includes(o))continue;
+   bad=await autoVideo(o)?0:bad+1;if($('yc').open)ytCount();
+   await new Promise(ok=>setTimeout(ok,apiOn()?1200:4500))}}
+ finally{ytBusy=false;if($('yc').open)ytCount()}}
+au.addEventListener('playing',async()=>{const o=songs.find(q=>q.id===cur);if(o&&navigator.onLine){await autoVideo(o);ytSweep()}});
+setTimeout(ytSweep,8000);addEventListener('online',ytSweep);
+$('ytcfg').onclick=()=>{$('mn').close();$('yck').value=ytKey;ytCount();$('yc').showModal();ytSweep()};
+$('ycgo').onclick=()=>{for(const o of songs)if(!o.yt&&o.ytTry!=='off')delete o.ytTry;save(songs);ytSweep();ytCount()};
+$('ycs').onclick=()=>{ytKey=$('yck').value.trim();ls('ytkey',ytKey);ytFull='';ls('ytfull','');ytErr='';for(const o of songs)if(!o.yt&&o.ytTry!=='off')delete o.ytTry;save(songs);ytCount();ytSweep()};
+$('ycd').onclick=async()=>{const b=$('ycd');if(b.textContent!=='¿Seguro? Borrar todos'){b.textContent='¿Seguro? Borrar todos';setTimeout(()=>b.textContent='Borrar todos los enlaces',3000);return}
+ b.textContent='Borrar todos los enlaces';for(const o of songs){if(o.yt)o.ytNo=[...new Set([...(o.ytNo||[]),o.yt])].slice(-8);delete o.yt;o.ytTry='off'}await save(songs);ytCount()};
+
 let ytRun=0,ytSong=null;
+const ytBtns=()=>{$('ytacts').hidden=!(ytSong&&ytSong.yt)};
 async function openVideos(){
  const o=zCur();if(!o)return;const run=++ytRun,known=known2(o.artist);ytSong=o;au.pause();
- $('yth').textContent=known?'Videos de '+o.artist:'Video';$('ytp').hidden=true;$('ytp').replaceChildren();$('ytl').replaceChildren();$('ytu').value='';
+ $('yth').textContent=known?'Videos de '+o.artist:'Video';$('ytp').hidden=true;$('ytp').replaceChildren();$('ytl').replaceChildren();$('ytu').value='';$('ytman').open=false;
  $('yts').href='https://m.youtube.com/results?search_query='+encodeURIComponent((known?o.artist+' ':'')+o.title);
- $('ytm').textContent=known?'Buscando videos…':'';$('yt').showModal();
- if(o.yt)ytShow(o.yt);
- if(!known){if(!o.yt)$('ytm').textContent='Esta canción no tiene artista. Pega un enlace o búscalo en YouTube.';return}
- const item=(label,path)=>{const li=el('li'),b=el('button','',label);b.type='button';b.onclick=()=>ytShow(path);li.append(b);$('ytl').append(li)};
- const[list,ch]=await Promise.all([tadb(o.artist).then(a=>a?getJSON(TADB+'mvid.php?i='+encodeURIComponent(a.idArtist)):null).then(d=>(d&&d.mvids)||[]).catch(()=>[]),ytChannel(o.artist).catch(()=>null)]);
+ $('ytm').textContent='Buscando video…';ytBtns();$('yt').showModal();
+ if(!o.yt)await autoVideo(o);
  if(run!==ytRun||!$('yt').open)return;
- const vids=list.map(v=>({t:v.strTrack,id:ytId(v.strMusicVid)})).filter(v=>v.id);
+ ytBtns();if(o.yt)ytShow(o.yt);
+ const item=(label,path)=>{const li=el('li'),b=el('button','',label);b.type='button';b.onclick=()=>ytShow(path);li.append(b);$('ytl').append(li)};
+ const[list,ch]=known?await Promise.all([tadb(o.artist).then(a=>a?getJSON(TADB+'mvid.php?i='+encodeURIComponent(a.idArtist)):null).then(d=>(d&&d.mvids)||[]).catch(()=>[]),ytChannel(o.artist).catch(()=>null)]):[[],null];
+ if(run!==ytRun||!$('yt').open)return;
+ const vids=list.map(v=>({t:v.strTrack,id:ytId(v.strMusicVid)})).filter(v=>v.id&&!(o.ytNo||[]).includes(v.id));
  const mine=vids.find(v=>norm(v.t)===norm(o.title));if(mine)vids.unshift(...vids.splice(vids.indexOf(mine),1));
  if(ch)item('📺 Videos de su canal oficial','videoseries?list=UU'+ch.slice(2));
  for(const v of vids.slice(0,40))item((v===mine?'♪ ':'')+v.t,v.id);
- if(!o.yt&&$('ytp').hidden){if(mine)ytShow(mine.id);else if(ch)ytShow('videoseries?list=UU'+ch.slice(2))}
- $('ytm').textContent=ch||vids.length||o.yt?'':'No encontré videos automáticos. Búscalo en YouTube, copia el enlace y pégalo aquí.'}
+ if(mine&&!o.yt&&o.ytTry!=='off'){o.yt=mine.id;save([o]);ytBtns()}
+ if($('ytp').hidden){if(o.yt)ytShow(o.yt);else if(ch)ytShow('videoseries?list=UU'+ch.slice(2))}
+ $('ytm').textContent=o.yt?'':ytErr||(ch||vids.length?'Aún no hay video de esta canción; estos son del artista.':'No encontré video de esta canción. Puedes buscarlo en YouTube.')}
+async function ytDrop(){const o=ytSong;if(!o||!o.yt)return;o.ytNo=[...new Set([...(o.ytNo||[]),o.yt])].slice(-8);delete o.yt;o.ytTry='off';await save([o]);$('ytp').replaceChildren();$('ytp').hidden=true;ytBtns()}
+$('ytdel').onclick=async()=>{await ytDrop();$('ytm').textContent='Enlace quitado. No volveré a ponerlo.'};
+$('ytother').onclick=async()=>{await ytDrop();const o=ytSong;if(!o)return;
+ $('ytm').textContent='Buscando otro…';delete o.ytTry;await autoVideo(o);ytBtns();if(o.yt){ytShow(o.yt);$('ytm').textContent=''}else $('ytm').textContent=ytErr||'No encontré otro.'};
 $('zvb').onclick=openVideos;
 $('ytgo').onclick=async()=>{const id=ytId($('ytu').value);if(!id){$('ytm').textContent='Ese enlace no es de un video de YouTube.';return}
- ytShow(id);$('ytm').textContent='Guardado para esta canción.';if(ytSong){ytSong.yt=id;await save([ytSong])}};
+ ytShow(id);$('ytm').textContent='Guardado para esta canción.';if(ytSong){ytSong.yt=id;await save([ytSong]);ytBtns()}};
 $('yt').addEventListener('close',()=>{ytRun++;$('ytp').replaceChildren()});
 au.addEventListener('play',()=>{if($('yt').open)$('yt').close()});
 
