@@ -1212,8 +1212,8 @@ function rkBuild(){
  const volw=el('label');volw.innerHTML='<span>VOL</span>';const vr=el('input');vr.type='range';vr.id='rkvr';vr.min=0;vr.max=100;vr.setAttribute('aria-label','Volumen');vr.oninput=()=>{$('vol').value=vr.value;$('vol').dispatchEvent(new Event('input',{bubbles:true}))};volw.append(vr);menu.append(volw);
  put(menu,75,400,240,0);menu.style.height='auto';
  root.addEventListener('pointerdown',e=>{if(!menu.hidden&&!e.target.closest('#rkmenu,#rkmore')){menu.hidden=true;more.setAttribute('aria-expanded','false')}});
- const dial=put(el('div','rkdial'),125,416,140,50);dial.innerHTML='<div class="rkmq" id="rkt" translate="no"><span></span></div><div class="rkmq" id="rka" translate="no"><span></span></div>';
- const jw=put(el('div','rkstars'),118,488,154,27);jw.setAttribute('role','group');jw.setAttribute('aria-label','Valoración');
+ const dial=put(el('div','rkdial'),132,416,126,50);dial.innerHTML='<div class="rkmq" id="rkt" translate="no"><span></span></div><div class="rkmq" id="rka" translate="no"><span></span></div>';
+ const jw=put(el('div','rkstars'),124,488,142,27);jw.setAttribute('role','group');jw.setAttribute('aria-label','Valoración');
  for(let i=1;i<=5;i++){const b=el('button','',String(i));b.type='button';b.setAttribute('aria-label',i+(i===1?' estrella':' estrellas'));b.onclick=()=>{const o=songs.find(x=>x.id===cur);if(!o)return;const n=rating(o)===i?0:i;o.stars=n;o.fav=n>=4;save([o]);curKey='';curStars();render();rkKey=''};jw.append(b)}
  const spk=put(el('button','rkspk'),128,570,134,134);spk.type='button';spk.setAttribute('aria-label','Parlante: reproducir o pausar');spk.onclick=()=>$('play').click();
  rk={root,v,cv,card,line,dial,sk,tm,jw,spk,menu,art:new Image(),base:document.createElement('canvas'),top:document.createElement('canvas'),k:0,H:0,vu:[0,0],peak:[0,0]};
@@ -1229,8 +1229,8 @@ const rkChrome=(x,a,b,c,d)=>rkLin(x,a,b,c,d,['#f7f8fa','#a4a8b0','#ffffff','#565
 function rkRR(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
 function rkPlate(x,a,b,w,h,r){x.save();x.shadowColor='#000b';x.shadowBlur=9;x.shadowOffsetY=4;rkRR(x,a,b,w,h,r);x.fillStyle=rkChrome(x,a,b,a+w*.25,b+h);x.fill();x.restore();rkRR(x,a+.7,b+.7,w-1.4,h-1.4,r);x.strokeStyle='rgba(255,255,255,.7)';x.lineWidth=1;x.stroke()}
 function rkColumnPath(x,H){x.beginPath();x.moveTo(27,H-100);x.lineTo(27,222);x.arc(195,222,168,Math.PI,0);x.lineTo(363,H-100)}
-// la U de luces sube desde el pie hasta la bandeja del tocadiscos
-function rkUPath(x,H){const b=H-42;x.beginPath();x.moveTo(70,262);x.lineTo(70,b-56);x.quadraticCurveTo(70,b,195,b);x.quadraticCurveTo(320,b,320,b-56);x.lineTo(320,262)}
+// la U de luces rodea el parlante y nace bajo la caja de mandos
+function rkUPath(x,H){const b=H-42;x.beginPath();x.moveTo(77,532);x.lineTo(77,b-56);x.quadraticCurveTo(77,b,195,b);x.quadraticCurveTo(313,b,313,b-56);x.lineTo(313,532)}
 // mueble lacado: se pinta una sola vez
 function rkCabinet(x,H){
  x.fillStyle=rkLin(x,0,0,0,H,['#17110f','#060404']);x.fillRect(0,0,390,H);
@@ -1261,7 +1261,8 @@ function rkTop(x,H){
  // ---- bandeja, visor de la letra y sintonizador ----
  rkPlate(x,50,250,290,9,4);
  rkPlate(x,90,285,210,40,9);rkRR(x,95,289,200,32,5);x.fillStyle='#050608';x.fill();
- // unidad cromada: sintonizador en el centro y vúmetros a los lados
+ // unidad cromada: sintonizador en el centro y vúmetros a los lados (algo angostada)
+ x.save();rkSlim(x);
  const u=()=>{x.beginPath();x.moveTo(48,412);x.lineTo(106,412);x.lineTo(106,408);x.quadraticCurveTo(108,398,120,398);x.quadraticCurveTo(195,392,270,398);x.quadraticCurveTo(282,398,284,408);x.lineTo(284,412);x.lineTo(342,412);x.lineTo(342,532);x.lineTo(48,532);x.closePath()};
  x.save();x.shadowColor='#000c';x.shadowBlur=11;x.shadowOffsetY=5;u();x.fillStyle=rkLin(x,48,392,48,532,['#f4f5f8','#b9bdc6','#8a8e98','#c9ccd3','#777b84']);x.fill();x.restore();u();x.strokeStyle='#fff9';x.lineWidth=1.2;x.stroke();
  for(let i=402;i<530;i+=1.5){x.fillStyle=Math.sin(i*7.3)>0?'rgba(255,255,255,.12)':'rgba(0,0,0,.07)';x.fillRect(110,i,170,.8)}
@@ -1274,6 +1275,7 @@ function rkTop(x,H){
  for(let i=0;i<=28;i++){x.fillStyle='rgba(60,25,0,.45)';x.fillRect(127+i*4.9,461,.8,i%4?2.5:4.5)}
  // marcos de los vúmetros
  for(const s of [54,288]){rkRR(x,s,418,48,108,5);x.fillStyle=rkLin(x,s,418,s+48,526,['#2a1c18','#0d0807']);x.fill();x.strokeStyle=rkChrome(x,s,418,s+48,526);x.lineWidth=2.5;x.stroke()}
+ x.restore();
 }
 // el color de las luces cambia despacio: unas veces todo el arco, otras por zonas que se funden
 function rkTint(u,T){const Y=[250,240,70],set=[Y,Y,[255,170,60],Y,[255,105,150],Y,[120,210,255],Y,[140,245,130]],at=p=>{const i=Math.floor(p),f=p-i,m=f*f*(3-2*f),a=set[((i%9)+9)%9],b=set[((i+1)%9+9)%9];return a.map((v,k)=>Math.round(v+(b[k]-v)*m))};
@@ -1287,6 +1289,7 @@ function rkTube(x,pathFn,H,w,T,B,x0,x1,stripe){
  for(const [k,a] of [[.66,.1],[.4,.16],[.18,.24]]){pathFn(x,H);x.strokeStyle='rgba(255,255,255,'+a+')';x.lineWidth=w*k;x.stroke()}
  if(stripe){pathFn(x,H);x.strokeStyle='#d8232f';x.lineWidth=4;x.stroke();pathFn(x,H);x.strokeStyle='rgba(255,190,190,.7)';x.lineWidth=1;x.stroke()}
 }
+const RKS=.9,rkSlim=x=>{x.translate(195,0);x.scale(RKS,1);x.translate(-195,0)};
 // vúmetro en rejilla: barras completas arriba y en triángulo abajo, verde, amarillo y rojo suaves
 function rkVu(x,X,v,peak){const n=15;
  for(let i=0;i<n;i++){const w=i<6?12+i*5.6:40,Y=518-i*6.6,c=i<8?'126,196,120':i<12?'236,205,104':'218,98,88',lit=i<v*n,pk=i===Math.min(n-1,Math.floor(peak*n))&&peak>.04;
@@ -1311,13 +1314,14 @@ function rkFrame(T,level,B){
  dot(195,cy,R*push,(()=>{const g=x.createRadialGradient(186,cy-12,4,195,cy,R*push);g.addColorStop(0,'#5a4a42');g.addColorStop(.45,'#1c1412');g.addColorStop(.8,'#382a24');g.addColorStop(1,'#0c0706');return g})());
  dot(195,cy,R*.34*push,rkChrome(x,195-R/3,cy-R/3,195+R/3,cy+R/3));dot(195,cy,R*.22*push,'#3a0a10');
  x.lineWidth=2.6;x.strokeStyle=rkChrome(x,80,540,310,VH-40);x.globalAlpha=.85;x.beginPath();const sp=VH-540;for(let i=-sp;i<270+sp;i+=38){x.moveTo(60+i,540);x.lineTo(60+i+sp*.62,VH);x.moveTo(60+i,540);x.lineTo(60+i-sp*.62,VH)}x.stroke();x.globalAlpha=1;x.restore();
- rkPlate(x,82,536,226,7,3);
- rkTube(x,rkUPath,VH,22,T+2.5,B,58,332,false);
+ rkPlate(x,94,536,202,7,3);
+ rkTube(x,rkUPath,VH,28,T+2.5,B,62,328,false);
+ for(const X of [77,313])rkPlate(x,X-18,VH-107,36,8,3);
  // columnas y arco de luz exteriores
  rkTube(x,rkColumnPath,VH,44,T,B,0,390,true);
  const side=VH-322,along=u=>{const b=Math.PI*168,s=u*(side*2+b);if(s<side)return[27,VH-100-s];if(s<side+b){const g=Math.PI+(s-side)/168;return[195+Math.cos(g)*168,222+Math.sin(g)*168]}return[363,222+s-side-b]};
  for(let i=0;i<34;i++){const u=(i*.0297+T*(.012+(i%5)*.003))%1,p=along(u<.5?u:1.5-u);bubble(p[0]+(i%2?-11:11)+Math.sin(T*1.3+i*5)*3,p[1],1.2+(i%4)*.9,.5)}
- for(let i=0;i<16;i++){const u=(i*.0625+T*.025)%1;bubble((i%2?70:320)+Math.sin(T+i*7)*4,VH-100-u*(VH-362),1+(i%3)*.8,.55)}
+ for(let i=0;i<16;i++){const u=(i*.0625+T*.025)%1;bubble((i%2?77:313)+Math.sin(T+i*7)*6,VH-98-u*(VH-640),1+(i%3)*.8,.55)}
  // ---- cúpula: la carátula de fondo ----
  const dome=()=>{x.beginPath();x.moveTo(52,250);x.lineTo(52,222);x.arc(195,222,143,Math.PI,0);x.lineTo(338,250);x.closePath()};
  x.save();dome();x.clip();
@@ -1347,10 +1351,11 @@ function rkFrame(T,level,B){
  dome();x.strokeStyle=rkChrome(x,52,79,338,250);x.lineWidth=6;x.stroke();
  x.save();x.setTransform(1,0,0,1,0,0);x.drawImage(rk.top,0,0);x.restore();
  // aguja del dial: avanza con la canción
- x.fillStyle='rgba(190,20,20,.8)';x.fillRect(127+136*prog,418,1.6,48);
+ x.save();rkSlim(x);x.fillStyle='rgba(190,20,20,.8)';x.fillRect(127+136*prog,418,1.6,48);
  // vúmetros al ritmo
  const now=performance.now(),in2=on?[Math.min(1,level*1.25),Math.min(1,level*.55+B*.7)]:[0,0];
  for(let i=0;i<2;i++){rk.vu[i]+=(in2[i]-rk.vu[i])*(in2[i]>rk.vu[i]?.6:.16);rk.peak[i]=Math.max(rk.vu[i],rk.peak[i]-.008);rkVu(x,i?288:54,rk.vu[i],rk.peak[i])}
+ x.restore();
  // ---- textos y mandos ----
  if(o&&o.art&&rk.art.dataset.id!==o.id+o.art.length){rk.art.dataset.id=o.id+o.art.length;rk.art.src=o.art}else if((!o||!o.art)&&rk.art.hasAttribute('src')){rk.art.removeAttribute('src');delete rk.art.dataset.id}
  const key=o?[o.id,o.title,o.artist,rating(o),au.paused,$('shuf').getAttribute('aria-pressed'),$('rep').getAttribute('aria-pressed'),$('kar').getAttribute('aria-pressed')].join('|'):'-';
