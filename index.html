@@ -507,19 +507,20 @@ html[data-skin=rock]::before,html[data-skin=rock]::after{width:12px!important;bo
 html:not(.kbd) :focus{outline:none!important}
 #rkhf,#rkhd,#rkdisc,#rkret{display:none}
 html.rkh{--ch:repeating-linear-gradient(#ffffff1f 0 1px,#0000000d 1px 2px,#ffffff0a 2px 3px),linear-gradient(#e2e5ea,#b4b8c1 22%,#a3a7b1 48%,#c6c9d1 72%,#9da1ab);--am:linear-gradient(100deg,#ffffff57,#ffffff0d 45%,#fff0 46%),radial-gradient(90% 160% at 50% 50%,#fffad799,#78320059),linear-gradient(#8a4d0c,#f0b03c,#ffe9a6,#f6bd50,#8a4d0c);--cond:"Avenir Next Condensed","Helvetica Neue",sans-serif;
- overscroll-behavior-y:none;background:#060404;scroll-padding:calc(230*var(--u)) 0 calc(var(--foot,120px) + 40*var(--u))}
+ overscroll-behavior-y:none;background:#060404;scroll-padding:calc(env(safe-area-inset-top,0px) + 259*var(--u) + var(--hdh,143px)) 0 calc(var(--foot,120px) + 40*var(--u))}
 html.rkh::before{content:""!important;position:fixed!important;inset:0 0 auto 0!important;width:auto!important;height:env(safe-area-inset-top,0px)!important;background:#000!important;z-index:14!important;box-shadow:none!important;border-radius:0!important;animation:none!important}
 html.rkh::after,html.rkh body::after{display:none!important}
 html.rkh body{background:repeating-linear-gradient(118deg,#0000 0 3px,#d6ba7814 3px 4px),radial-gradient(80% 60% at 50% 60%,#2b1a12,#0d0706)!important;background-attachment:fixed!important}
 html.rkh #bgfx{display:none}
 html.rkh #rkhf{display:block;position:fixed;left:var(--x0);top:env(safe-area-inset-top,0px);width:calc(390*var(--u));height:calc(100% - env(safe-area-inset-top,0px));z-index:10;pointer-events:none}
 html.rkh main{max-width:none;margin:0;padding:calc(259*var(--u)) calc(var(--x0) + 66*var(--u)) calc(var(--foot,200px) + 60*var(--u))!important}
-/* panel cromado de arriba: sube con la cúpula al desplazar la lista */
-html.rkh #hd{display:block;position:sticky;top:calc(env(safe-area-inset-top,0px) + 87*var(--u));z-index:11;margin:0 calc(-14*var(--u)) 4px!important;padding:calc(12*var(--u)) calc(13*var(--u)) calc(16*var(--u))!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:linear-gradient(90deg,#2a0d07,#4a1b10 30%,#32110a 60%,#451a0f)!important;font-family:var(--cond)}
+/* cúpula y panel cromado fijos: solo se desplaza la lista */
+html.rkh #hd{display:block;position:sticky;top:calc(env(safe-area-inset-top,0px) + 259*var(--u));z-index:11;margin:0 calc(-14*var(--u)) 4px!important;padding:calc(12*var(--u)) calc(13*var(--u)) calc(16*var(--u))!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:linear-gradient(90deg,#2a0d07,#4a1b10 30%,#32110a 60%,#451a0f)!important;font-family:var(--cond)}
 html.rkh #hd::before{content:"";position:absolute;inset:calc(6*var(--u)) calc(6*var(--u)) calc(11*var(--u));border-radius:8px;background:var(--ch);box-shadow:inset 0 0 0 1.2px #fff,0 0 0 1px #4b4f58,0 5px 11px #000c}
 html.rkh #hd::after{content:"";position:absolute;left:calc(-2*var(--u));right:calc(-2*var(--u));bottom:calc(-3*var(--u));height:calc(9*var(--u));border-radius:5px;background:linear-gradient(#ffffffb0,#0000 25% 70%,#0004),linear-gradient(100deg,#8d929c,#fff 8%,#565a62 14%,#2f3238 18%,#c9cdd6 26%,#fff 30%,#7b7f88 40%);box-shadow:inset 0 0 0 1px #fffa,0 4px 9px #000b;z-index:1}
+html.rkh #ordm{max-height:calc(100vh - env(safe-area-inset-top,0px) - 372*var(--u) - 34px)!important}
 html.rkh #hd>:not(canvas):not(#rkdisc):not(#ordm){position:relative;z-index:2}
-html.rkh #rkhd{display:block;position:absolute;left:calc(-52*var(--u));top:calc(-259*var(--u));z-index:3;pointer-events:none}
+html.rkh #rkhd{display:block;position:absolute;left:calc(-52*var(--u));top:calc(-259*var(--u));z-index:3;pointer-events:none;background:linear-gradient(#0d0706,#120a07) 0 0/100% calc(259.5*var(--u)) no-repeat}
 html.rkh #rkdisc{display:block;position:absolute;left:0;right:0;top:calc(-180*var(--u));height:calc(170*var(--u));border-radius:0;z-index:4}
 html.rkh #hd .top{margin:0!important;padding:0!important;gap:5px;border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important}
 html.rkh #hd #q{flex:1;min-width:0;margin:0;height:33px;padding:0 9px;font:600 16px var(--cond);color:#2b1203;border:2px solid #17181c;border-radius:6px;background:var(--am);box-shadow:0 0 0 1.5px #ffffffc0,inset 0 1px 5px #0006;-webkit-appearance:none;appearance:none}
@@ -2027,7 +2028,7 @@ $('list').addEventListener('touchstart',e=>{
   const id=li.dataset.id,rows=view().map(x=>x.id),from=rows.indexOf(id);if(from<0)return;
   drag={rows,from,on:!sel.has(id),before:new Set(sel)};window.dragging=true;drag.on?sel.add(id):sel.delete(id);marks_();navigator.vibrate?.(30);
   // cerca del borde, la lista avanza sola
-  roll=setInterval(()=>{const d=py<90?-12:py>innerHeight-190?12:0;if(d){scrollBy(0,d);sweep()}},30);
+  roll=setInterval(()=>{const d=py<Math.max(90,$('hd').getBoundingClientRect().bottom+26)?-12:py>innerHeight-190?12:0;if(d){scrollBy(0,d);sweep()}},30);
  },400);
 },{passive:true});
 $('list').addEventListener('click',e=>{if(eat){eat=false;e.stopPropagation();e.preventDefault()}},true);
