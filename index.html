@@ -1381,8 +1381,8 @@ function rkGrille(x,H){
  const yc=H-160,b=H-42,c=H-128,t=rkUTop(H);
  x.save();x.beginPath();x.moveTo(101,t);x.lineTo(101,yc);x.arc(195,yc,94,Math.PI,0,true);x.lineTo(289,t);x.closePath();x.clip();
  x.save();x.beginPath();x.moveTo(91,t);x.lineTo(91,yc-13);x.lineTo(128,yc-7);x.bezierCurveTo(136,c-9,154,c+11,173,c+8);x.lineTo(217,c+8);x.bezierCurveTo(236,c+11,254,c-9,262,yc-7);x.lineTo(299,yc-13);x.lineTo(299,t);x.closePath();x.clip();
- for(const s of [-1,1])for(let i=-7;i<=7;i++)rkWire(x,()=>{x.moveTo(195+i*52,t+1);x.lineTo(195+i*52+s*229.7,t+372)},3.9);
- for(let j=0;j<9;j++)for(let i=-3;i<=3;i++){const a=195+i*52+(j%2?26:0),q=t+1+j*42;if(j)rkBead(x,a,q,3.9)}x.restore();
+ for(const s of [-1,1])for(let i=-7;i<=7;i++)rkWire(x,()=>{x.moveTo(195+i*52,t+1);x.lineTo(195+i*52+s*229.7,t+372)},5);
+ for(let j=0;j<9;j++)for(let i=-3;i<=3;i++){const a=195+i*52+(j%2?26:0),q=t+1+j*42;if(j)rkBead(x,a,q,4.7)}x.restore();
  x.save();x.translate(195,yc);x.scale(RKGS,RKGS);x.translate(-195,-yc);
  for(const s of [-1,1]){const X=v=>195+s*v,curl=(a,q,r,g,n)=>rkCurl(x,X(a),q,r,s>0?g:Math.PI-g,-s*n);
   // marco que sigue la curva interior y remata en voluta junto a la abrazadera
