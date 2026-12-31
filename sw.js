@@ -1,4 +1,4 @@
-const C='musica-v79',CDN='https://cdnjs.cloudflare.com/ajax/libs/jsmediatags/3.9.5/jsmediatags.min.js';
+const C='musica-v80',CDN='https://cdnjs.cloudflare.com/ajax/libs/jsmediatags/3.9.5/jsmediatags.min.js';
 // la app es obligatoria para instalar la versión nueva; el icono y la librería, no
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(async c=>{
  const fresh=u=>c.add(new Request(u,{cache:'reload'}));await Promise.all([fresh('./'),fresh('index.html')]);
