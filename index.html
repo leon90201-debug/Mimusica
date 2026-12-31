@@ -631,6 +631,15 @@ footer .mini{padding-right:82px}html.rkh footer .mini{padding-right:62px}html.rk
 #cv button[aria-current=true] :is(img,i){box-shadow:0 0 0 2px #2de2e6,0 0 20px #2de2e699}
 @media(max-height:560px){[data-skin=synth] #np :is(#cv,#cvtab){display:none!important}}
 @media(prefers-reduced-motion:reduce){#cv,#cvtab,#offtab,#off,#lyr{transition:none!important}}
+/* cabecera fija en todos los skins (la Rockola ya tiene la suya) */
+@media(min-height:501px){
+html:not([data-skin=rock]) #hd{display:block;position:sticky;top:env(safe-area-inset-top,0px);z-index:11;margin:-16px -16px 0;padding:16px 16px 6px;background:none}
+html:not([data-skin=rock]) #hd::before{content:"";position:absolute;z-index:-1;inset:calc(-1*env(safe-area-inset-top,0px) - 1px) 0 0;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 8px 20px -10px #000a;opacity:0;transition:opacity .25s;pointer-events:none}
+html.scr:not([data-skin=rock]) #hd::before{opacity:1}
+html:not([data-skin=rock]) #hd:has(#ordm:not([hidden])){z-index:13}
+html:not([data-skin=rock]) #hd #tabs{margin:2px -16px 0;padding:8px 16px}
+html:not([data-skin=rock]) #list li[data-id]{scroll-margin-top:calc(var(--hdh,170px) + env(safe-area-inset-top,0px) + 10px)}
+html:not([data-skin=rock]) #infobar{margin-top:0}}
 </style>
 </head><body>
 <main>
@@ -3322,8 +3331,13 @@ $('bigp').onclick=e=>{e.stopPropagation();footShow();$('open').click()};
  // al deslizar, el navegador toma el gesto: cada desplazamiento con el dedo renueva la espera
  box.addEventListener('touchmove',()=>{down=false;arm()},{passive:true});
  au.addEventListener('playing',()=>{if(!box.classList.contains('shut')){fill();center(true);bend()}});
- $('open').addEventListener('click',()=>{if(!np.open||!isS())return;dim();requestAnimationFrame(()=>{if(np.open)show(2000)})});
+ $('open').addEventListener('click',()=>{if(!np.open||!isS())return;dim();requestAnimationFrame(()=>{if(np.open)show(4000)})});
  np.addEventListener('close',()=>{shut();clearTimeout(dimT)});addEventListener('resize',()=>{if(np.open)place()});
  new MutationObserver(()=>{if(!$('lyr').hidden)shut()}).observe($('lyr'),{attributes:true,attributeFilter:['hidden']})}
+// ---------- Cabecera fija: el fondo aparece al desplazar ----------
+{const R=document.documentElement,f=()=>R.classList.toggle('scr',scrollY>6);addEventListener('scroll',f,{passive:true});f();
+ if(window.ResizeObserver)new ResizeObserver(()=>R.style.setProperty('--hdh',$('hd').offsetHeight+'px')).observe($('hd'))}
+// ---------- Tocar fuera de la ventana de letra la cierra; los mandos siguen funcionando sin cerrarla ----------
+$('np').addEventListener('click',e=>{if($('lyr').hidden||e.target.closest('#lyr,#off,button,input,a,[role=button],img,.rkmenu'))return;e.stopPropagation();e.preventDefault();$('lyr').hidden=true},true);
 </script>
 </body></html>
