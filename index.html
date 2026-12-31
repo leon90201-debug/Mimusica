@@ -160,7 +160,7 @@ h1{white-space:nowrap;font-size:clamp(19px,6.2vw,27px)!important;min-width:0;ove
 .art.find{animation:spin_ .9s linear infinite}@keyframes spin_{to{rotate:360deg}}
 [data-skin=synth] h1{font-size:clamp(17px,5.4vw,25px)!important;letter-spacing:0}
 [data-skin=fut] h1{font-size:clamp(14px,4.3vw,19px)!important;letter-spacing:.08em}
-#np,#gal,#skc,#lyr{touch-action:pan-y}
+#np,#gal,#skc,#lyr{touch-action:pan-y}#rkvr{touch-action:none}
 #nph{display:flex;gap:12px;align-items:center;justify-content:center;text-align:left;margin-bottom:6px}
 #nph>div{min-width:0}#npt,#npa{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#npt{font-size:20px}
 #npart,#npart0{width:60px;height:60px;border-radius:12px;flex:none;object-fit:cover;box-shadow:0 6px 18px #0009}
@@ -442,8 +442,14 @@ html.rkon #lyr{z-index:5;top:var(--lt,80px);height:var(--lh,330px);bottom:auto;l
 .rktick>span{display:inline-block;animation:rktick var(--t,12s) linear infinite}.rktick i{font-style:normal;display:inline-block;box-sizing:border-box;padding-right:34px}
 @keyframes rktick{to{transform:translateX(-50%)}}
 /* desplegable */
-.rkmenu{z-index:6;box-sizing:border-box;padding:9px;border-radius:12px;border:3px solid #dfe1e8;background:linear-gradient(#3d1d10f7,#1c0b05fa);box-shadow:0 12px 24px #000d;display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
-.rkmenu .rkb{height:30px}.rkmenu label{grid-column:1/-1;display:flex;align-items:center;gap:8px;font:700 11px sans-serif;color:#e6c798}.rkmenu input{flex:1;accent-color:#c79a55}
+.rkmenu{z-index:6;box-sizing:border-box;border-radius:9px;background:repeating-linear-gradient(#ffffff1f 0 1px,#0000000d 1px 2px,#ffffff0a 2px 3px),linear-gradient(#e2e5ea,#b4b8c1 22%,#a3a7b1 48%,#c6c9d1 72%,#8d919c);box-shadow:inset 0 0 0 1.2px #fff,0 0 0 1px #4b4f58,0 10px 22px 3px #000c}
+.rkmenu>*{position:absolute}
+.rkvol{margin:0!important;display:flex;align-items:center;gap:8px;box-sizing:border-box;padding:0 10px;border-radius:11px;border:1.5px solid #17181c;background:linear-gradient(#050302,#1a0e08);box-shadow:0 0 0 1.5px #ffffffc0;color:#ffb557;font:700 9px "Avenir Next Condensed","Helvetica Neue",sans-serif;text-shadow:0 0 6px #ff8a1e88}
+.rkvol b{font:700 10.5px ui-monospace,monospace;width:20px;text-align:right}.rkvol em{position:relative;flex:1;height:22px}
+.rkvol em i{position:absolute;inset:8.5px 6px;background:linear-gradient(90deg,#ff9a2c var(--p),#5a2c0c var(--p));-webkit-mask:radial-gradient(circle,#000 2.1px,transparent 2.6px) 0 0/6.6px 5px;mask:radial-gradient(circle,#000 2.1px,transparent 2.6px) 0 0/6.6px 5px}
+#rkvr{-webkit-appearance:none;appearance:none;position:absolute;inset:-6px 0;width:100%;height:34px;margin:0;background:none}
+#rkvr::-webkit-slider-runnable-track{height:34px;background:none}
+#rkvr::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:24px;margin-top:5px;border-radius:3px;border:1px solid #23262c;background:linear-gradient(90deg,#0000 5px,#b3131c 5px 6.500px,#0000 6.500px),linear-gradient(90deg,#8d919c,#fff 30%,#dfe2e8 60%,#7b7f88);box-shadow:0 2px 4px #000c}
 .rkspk{background:none;border:0;border-radius:50%;padding:0}
 /* ===== rockola: pantalla de inicio, cabecera fija como el frente de la máquina ===== */
 [data-skin=rock] #hd{display:block;position:sticky;top:env(safe-area-inset-top,0px);z-index:11;margin:-16px -6px 6px;padding:6px 8px 8px;border-radius:0 0 26px 26px;background:radial-gradient(120% 90% at 50% 0,#6b3216,#2a1108 75%);border:3px solid #dfe1e8;border-top:0;box-shadow:0 0 0 2px #7a4a12,0 0 0 5px #f6c94a,0 12px 22px #000c}
@@ -1224,29 +1230,35 @@ function rkBuild(){
  put(btn('rkx','knob','✕','Salir',()=>$('npx').click()),5,6,36,36);
  put(btn('rkq','knob','☰','Cola',()=>$('npq').click()),349,6,36,36);
  const card=put(el('button','rkcard'),52,79,286,171);card.type='button';card.id='rkcard';card.setAttribute('aria-label','Carátula: toca para ver tapa, contratapa y biografía');card.onclick=e=>{e.stopPropagation();if(cur)openCover(cur,0)};
- const tm=put(el('div','rktimes'),87,387,216,16);tm.innerHTML='<span></span><span></span>';
- const sk=put(el('input'),124,384,142,22);sk.type='range';sk.id='rks';sk.min=0;sk.max=1000;sk.value=0;sk.setAttribute('aria-label','Posición');
+ const tm=put(el('div','rktimes'),87,401.5,216,16);tm.innerHTML='<span></span><span></span>';
+ const sk=put(el('input'),124,398,142,23);sk.type='range';sk.id='rks';sk.min=0;sk.max=1000;sk.value=0;sk.setAttribute('aria-label','Posición');
  sk.oninput=()=>{rkDrag=true;if(isFinite(au.duration))au.currentTime=sk.value/1000*au.duration;sk.style.setProperty('--p',sk.value/10+'%')};sk.onchange=()=>rkDrag=false;
- const line=put(el('div','rkline'),90,359,210,22);line.innerHTML='<div class="rkmq" translate="no"><span></span></div>';
- put(btn('rkm','key sym','−','Atrasar la letra',()=>$('offm').click()),83,406,30,21);
- const off=put(el('div','rkoff'),117,406,70,21);off.id='rkoff';off.innerHTML='<small>Letra</small><b translate="no"></b>';
- put(btn('rkp','key sym','+','Adelantar la letra',()=>$('offp').click()),191,406,30,21);
- put(btn('rko','key','Otra letra','Otra letra',altOpen),226,406,81,21);
+ const line=put(el('div','rkline'),90,373.5,210,22);line.innerHTML='<div class="rkmq" translate="no"><span></span></div>';
  const menu=el('div','rkmenu');menu.id='rkmenu';menu.hidden=true;
- const more=btn('rkmore','key','▾','Más controles',()=>{menu.hidden=!menu.hidden;more.setAttribute('aria-expanded',!menu.hidden);vr.value=$('vol').value});more.setAttribute('aria-expanded','false');
- put(btn('rkprev','key',rkSvg('prev'),'Anterior',()=>$('prev').click()),144,435,29,33);
- put(btn('rkplay','key big',rkSvg('play'),'Reproducir',()=>$('play').click()),176,435,38,33);
- put(btn('rknext','key',rkSvg('next'),'Siguiente',()=>$('next').click()),217,435,29,33);
- put(more,280,435,27,33);
- const lever=(id,l,to,X)=>{const b=el('button','rklev');b.type='button';b.id=id;b.setAttribute('aria-label',l);b.append(el('i'),el('b','',l));b.onclick=e=>{e.stopPropagation();$(to).click();setTimeout(()=>{rkKey=''},60)};put(b,X,432,27,41)};
- lever('rkshuf','Aleatorio','shuf',84);lever('rkrep','Repetir','rep',114);lever('rkkar','Karaoke','kar',250);
- [['rkfx','Efectos','fxb'],['rkls','Buscar','lsb'],['rkly','Letra','npl']]
-  .forEach(([id,l,to])=>menu.append(btn(id,'wood',l,l,()=>{$(to).click();menu.hidden=true;more.setAttribute('aria-expanded','false')})));
- const volw=el('label');volw.innerHTML='<span>VOL</span>';const vr=el('input');vr.type='range';vr.id='rkvr';vr.min=0;vr.max=100;vr.setAttribute('aria-label','Volumen');vr.oninput=()=>{$('vol').value=vr.value;$('vol').dispatchEvent(new Event('input',{bubbles:true}))};volw.append(vr);menu.append(volw);
- put(menu,75,488,240,0);menu.style.height='auto';
+ const more=btn('rkmore','key','▾','Más controles',()=>{menu.hidden=!menu.hidden;more.setAttribute('aria-expanded',!menu.hidden);volp()});more.setAttribute('aria-expanded','false');
+ put(btn('rkprev','key',rkSvg('prev'),'Anterior',()=>$('prev').click()),144,422,29,31);
+ put(btn('rkplay','key big',rkSvg('play'),'Reproducir',()=>$('play').click()),176,422,38,31);
+ put(btn('rknext','key',rkSvg('next'),'Siguiente',()=>$('next').click()),217,422,29,31);
+ put(more,280,422,27,31);
+ const lever=(id,l,to)=>{const b=el('button','rklev');b.type='button';b.id=id;b.setAttribute('aria-label',l);b.append(el('i'),el('b','',l));b.onclick=e=>{e.stopPropagation();$(to).click();setTimeout(()=>{rkKey=''},60)};return b};
+ put(lever('rkshuf','Aleatorio','shuf'),84,419,27,41);put(lever('rkrep','Repetir','rep'),114,419,27,41);put(lever('rkkar','Karaoke','kar'),250,419,27,41);
+ // desplegable: segundo panel cromado con la letra, los demás mandos y el volumen
+ const sub=(e,...a)=>{put(e,...a);menu.append(e);return e},shut=()=>{menu.hidden=true;more.setAttribute('aria-expanded','false')};
+ sub(btn('rkm','key sym','−','Atrasar la letra',()=>$('offm').click()),10,11,32,25);
+ const off=sub(el('div','rkoff'),47,11,74,25);off.id='rkoff';off.innerHTML='<small>Letra</small><b translate="no"></b>';
+ sub(btn('rkp','key sym','+','Adelantar la letra',()=>$('offp').click()),126,11,32,25);
+ sub(btn('rko','key','Otra letra','Otra letra',()=>{shut();altOpen()}),164,11,82,25);
+ sub(btn('rkfx','key','Efectos','Efectos',()=>{shut();$('fxb').click()}),10,47,86,31);
+ sub(btn('rkls','key','Buscar','Buscar',()=>{shut();$('lsb').click()}),102,47,86,31);
+ sub(lever('rkly','Letra','npl'),206,43,27,41);
+ const volw=sub(el('label','rkvol'),10,91,236,22);volw.innerHTML='<span translate="no">VOL</span><em><i></i></em><b translate="no"></b>';
+ const vr=el('input');vr.type='range';vr.id='rkvr';vr.min=0;vr.max=100;vr.setAttribute('aria-label','Volumen');volw.querySelector('em').append(vr);
+ const volp=()=>{vr.value=$('vol').value;volw.style.setProperty('--p',vr.value+'%');volw.lastChild.textContent=vr.value};
+ vr.oninput=()=>{$('vol').value=vr.value;$('vol').dispatchEvent(new Event('input',{bubbles:true}));volp()};
+ put(menu,67,496,256,124);
  root.addEventListener('pointerdown',e=>{if(!menu.hidden&&!e.target.closest('#rkmenu,#rkmore')){menu.hidden=true;more.setAttribute('aria-expanded','false')}});
- const dial=put(el('div','rkdial'),138,279,114,28);dial.innerHTML='<div class="rktick" id="rkt" translate="no"><span></span></div><div class="rkmq" id="rka" translate="no"><span></span></div>';
- const jw=put(el('div','rkstars'),131,328,128,23);jw.setAttribute('role','group');jw.setAttribute('aria-label','Valoración');
+ const dial=put(el('div','rkdial'),138,297,114,28);dial.innerHTML='<div class="rktick" id="rkt" translate="no"><span></span></div><div class="rkmq" id="rka" translate="no"><span></span></div>';
+ const jw=put(el('div','rkstars'),131,344,128,23);jw.setAttribute('role','group');jw.setAttribute('aria-label','Valoración');
  for(let i=1;i<=5;i++){const b=el('button','',String(i));b.type='button';b.setAttribute('aria-label',i+(i===1?' estrella':' estrellas'));b.onclick=()=>{const o=songs.find(x=>x.id===cur);if(!o)return;const n=rating(o)===i?0:i;o.stars=n;o.fav=n>=4;save([o]);curKey='';curStars();render();rkKey=''};jw.append(b)}
  const spk=put(el('button','rkspk'),128,570,134,134);spk.type='button';spk.setAttribute('aria-label','Parlante: reproducir o pausar');spk.onclick=()=>$('play').click();
  rk={root,v,cv,card,line,dial,sk,tm,jw,off:off.lastChild,spk,menu,art:new Image(),base:document.createElement('canvas'),top:document.createElement('canvas'),k:0,H:0,vu:[0,0],peak:[0,0],hold:[0,0]};
@@ -1266,7 +1278,7 @@ function rkRR(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r
 function rkPlate(x,a,b,w,h,r){x.save();x.shadowColor='#000b';x.shadowBlur=9;x.shadowOffsetY=4;rkRR(x,a,b,w,h,r);x.fillStyle=rkChrome(x,a,b,a+w*.25,b+h);x.fill();x.restore();rkRR(x,a+.7,b+.7,w-1.4,h-1.4,r);x.strokeStyle='rgba(255,255,255,.7)';x.lineWidth=1;x.stroke()}
 function rkColumnPath(x,H){x.beginPath();x.moveTo(27,H-100);x.lineTo(27,222);x.arc(195,222,168,Math.PI,0);x.lineTo(363,H-100)}
 // la U de luces rodea el parlante y nace bajo la caja de mandos
-function rkUPath(x,H){const c=H-160;x.beginPath();x.moveTo(77,478);x.lineTo(77,c);x.arc(195,c,118,Math.PI,0,true);x.lineTo(313,478)}
+function rkUPath(x,H){const c=H-160;x.beginPath();x.moveTo(77,482);x.lineTo(77,c);x.arc(195,c,118,Math.PI,0,true);x.lineTo(313,482)}
 // mueble lacado: se pinta una sola vez
 function rkCabinet(x,H){
  x.fillStyle=rkLin(x,0,0,0,H,['#17110f','#060404']);x.fillRect(0,0,390,H);
@@ -1276,7 +1288,7 @@ function rkCabinet(x,H){
  // zócalo
  rkPlate(x,52,H-14,286,11,3);
  // interior de la U: tela oscura con celosía de rombos cromados
- const top=482,b=H-42;
+ const top=486,b=H-42;
  x.save();rkUPath(x,H);x.closePath();x.clip();x.fillStyle='#120b09';x.fillRect(60,top,270,H-top);
  for(let j=top,n=0;j<b;j+=3,n++)for(let i=60+(n%2)*3;i<330;i+=6){x.strokeStyle=(n>>1)%2?'rgba(214,186,120,.34)':'rgba(150,128,84,.3)';x.lineWidth=1.1;x.beginPath();x.moveTo(i,j+1.6);x.lineTo(i+3.6,j);x.stroke()}x.restore();
 }
@@ -1291,7 +1303,7 @@ function rkBead(x,a,b,r){const g=x.createRadialGradient(a-r*.35,b-r*.4,0,a,b,r);
 function rkCurl(x,a0,b0,r,a,n){for(let i=0;i<=30;i++){const k=i/30,g=a+n*k,q=r*(1-k*.84);x.lineTo(a0+Math.cos(g)*q,b0+Math.sin(g)*q)}}
 // luz roja que respira entre carmín, rubí y escarlata
 const rkRed=(T,u,l=50,a=1)=>'hsla('+((354+Math.sin(T*.45+u*2.1)*13+360)%360)+','+(88+8*Math.sin(T*.3+u))+'%,'+(l+Math.sin(T*.7+u*1.7)*5)+'%,'+a+')';
-const RKCOL=H=>[[27,236],[363,236],[27,H-106],[363,H-106]];
+const RKCOL=H=>[[27,232],[363,232],[27,H-130],[363,H-130]];
 // luces rojas: tramo superior del arco y joya; se dibujan bajo el cromo
 function rkRedArc(x,T,B){const a=-Math.PI/2,w=.37,arc=(r,k)=>{x.beginPath();x.arc(195,222,r,a-w*k,a+w*k)};x.lineCap='butt';
  arc(168,1);x.strokeStyle='#3a0006';x.lineWidth=47;x.stroke();
@@ -1301,7 +1313,7 @@ function rkRedArc(x,T,B){const a=-Math.PI/2,w=.37,arc=(r,k)=>{x.beginPath();x.ar
 // lo rojo que va sobre el cromo: ventanas de las abrazaderas, joyas y medallón
 function rkReds(x,H,T,B,on){
  const jewel=(a,b,r,u)=>{x.save();x.shadowColor=rkRed(T,u,55);x.shadowBlur=9+B*8;const g=x.createRadialGradient(a-r*.3,b-r*.4,0,a,b,r);g.addColorStop(0,'#ffe0d8');g.addColorStop(.3,rkRed(T,u,60+B*8));g.addColorStop(1,rkRed(T,u,27));x.fillStyle=g;x.beginPath();x.arc(a,b,r,0,6.29);x.fill();x.restore()};
- RKCOL(H).forEach(([X,Y],n)=>{for(let i=0;i<4;i++){const a=X-19+i*11,u=n*1.3+i*.5;x.save();x.shadowColor=rkRed(T,u,52);x.shadowBlur=6+B*5;rkRR(x,a,Y+10,6,20,3);x.fillStyle=rkLin(x,a,0,a+6,0,[rkRed(T,u,24),rkRed(T,u,60+B*8),rkRed(T,u,28)]);x.fill();x.restore()}});
+ RKCOL(H).forEach(([X,Y],n)=>{for(let i=0;i<4;i++){const a=X-19+i*11,u=n*1.3+i*.5;x.save();x.shadowColor=rkRed(T,u,52);x.shadowBlur=6+B*5;rkRR(x,a,Y+16,6,32,3);x.fillStyle=rkLin(x,a,0,a+6,0,[rkRed(T,u,24),rkRed(T,u,60+B*8),rkRed(T,u,28)]);x.fill();x.restore()}});
  jewel(195,45,5.5,.4);
  // medallón: estallido de rayos con nota, late con la música
  const c=H-128,R=20.5,pu=on?B:0;x.save();x.beginPath();x.arc(195,c,R,0,6.29);x.clip();x.fillStyle='#070506';x.fillRect(170,c-25,50,50);
@@ -1366,22 +1378,24 @@ function rkGrille(x,H){
 function rkTop(x,H){
  rkGrille(x,H);
  // abrazaderas de las columnas con ventanas rojas, y bases
- const collar=(X,Y)=>{rkPlate(x,X-27,Y,54,7,3);rkPlate(x,X-25,Y+6,50,28,4);rkPlate(x,X-27,Y+33,54,8,3)};
- for(const X of [27,363]){collar(X,236);collar(X,H-106);x.fillStyle=rkLin(x,X-23,0,X+23,0,['#050303','#3a1a10','#050303']);x.fillRect(X-23,H-65,46,48);rkPlate(x,X-26,H-19,52,13,4)}
+const collar=(X,Y)=>{rkPlate(x,X-27,Y,54,7,3);rkPlate(x,X-25,Y+6,50,52,5);rkPlate(x,X-26,Y+10,52,2.4,1.2);rkPlate(x,X-26,Y+51,52,2.4,1.2);
+  for(let i=0;i<4;i++){rkRR(x,X-20+i*11,Y+15,8,34,4);x.fillStyle='#23252b';x.fill();x.strokeStyle='#fff';x.lineWidth=.7;x.stroke()}rkPlate(x,X-27,Y+57,54,8,3)};
+ for(const X of [27,363]){collar(X,232);collar(X,H-130);x.fillStyle=rkLin(x,X-23,0,X+23,0,['#050303','#3a1a10','#050303']);x.fillRect(X-23,H-65,46,48);rkPlate(x,X-26,H-19,52,13,4)}
  // ---- bandeja, visor de la letra y sintonizador ----
  rkPlate(x,50,250,290,9,4);
  // panel único de cromo cepillado, bajo la bandeja: radio, letra, avance y mandos
- rkPlate(x,54,474,282,10,4);
- x.save();rkSlim(x);
- x.save();x.shadowColor='#000c';x.shadowBlur=11;x.shadowOffsetY=5;rkRR(x,48,257,294,220,7);x.fillStyle=rkLin(x,48,257,48,477,['#d9dce2','#b4b8c1','#a3a7b1','#c3c6ce','#a9adb7','#bcc0c8','#858994']);x.fill();x.restore();
- for(let i=260;i<475;i+=1.5){x.fillStyle=Math.sin(i*7.3)>0?'rgba(255,255,255,.12)':'rgba(0,0,0,.06)';x.fillRect(50,i,290,.8)}
- rkRR(x,48.6,257,292.8,219.4,7);x.strokeStyle='#fff9';x.lineWidth=1.2;x.stroke();
- x.fillStyle='#0005';x.fillRect(56,430,278,.8);x.fillStyle='#fffb';x.fillRect(56,430.8,278,.8);
+ rkPlate(x,54,478,282,10,4);
+ x.save();rkSlim(x);x.translate(0,18);
+ x.save();x.shadowColor='#000c';x.shadowBlur=11;x.shadowOffsetY=5;rkRR(x,48,257,294,186,7);x.fillStyle=rkLin(x,48,257,48,443,['#d9dce2','#b4b8c1','#a3a7b1','#c3c6ce','#a9adb7','#bcc0c8','#858994']);x.fill();x.restore();
+ for(let i=260;i<441;i+=1.5){x.fillStyle=Math.sin(i*7.3)>0?'rgba(255,255,255,.12)':'rgba(0,0,0,.06)';x.fillRect(50,i,290,.8)}
+ rkRR(x,48.6,257.6,292.8,184.8,7);x.strokeStyle='#fff9';x.lineWidth=1.2;x.stroke();
+ x.save();x.translate(0,-3.5);
  // cristal de la letra, iluminado como la radio
  rkPlate(x,53,355,284,30,6);rkRR(x,57.5,358.5,275,23,4);x.fillStyle='#120404';x.fill();rkRR(x,59,359.7,272,20.6,3);x.fillStyle=rkLin(x,0,360,0,380,['#8a4d0c','#f0b03c','#ffe9a6','#f6bd50','#8a4d0c']);x.fill();
  {const g=x.createRadialGradient(195,370,6,195,370,140);g.addColorStop(0,'rgba(255,250,215,.6)');g.addColorStop(1,'rgba(120,50,0,.35)');x.fillStyle=g;x.fillRect(59,359.7,272,20.6);x.fillStyle=rkLin(x,60,360,190,380,['rgba(255,255,255,.34)','rgba(255,255,255,.05)']);x.beginPath();x.moveTo(59.5,359.7);x.lineTo(196,359.7);x.lineTo(180,380.3);x.lineTo(59.5,380.3);x.closePath();x.fill()}
  // ranura de los LED y del tiempo
  rkRR(x,53,387.5,284,15,7.5);x.fillStyle='#f4f5f8';x.fill();rkRR(x,54,388.3,282,13.4,6.7);x.fillStyle=rkLin(x,0,388,0,402,['#050302','#1a0e08']);x.fill();x.strokeStyle='#2b2e35';x.lineWidth=.8;x.stroke();
+ x.restore();
  // sintonizador bajo: cristal ámbar iluminado y escalas de FM y AM
  rkPlate(x,112,262,166,62,6);rkRR(x,117,266,156,54,4);x.fillStyle='#120404';x.fill();
  rkRR(x,119,267.5,152,51,3);x.fillStyle=rkLin(x,0,267,0,319,['#7a4208','#e9a22e','#ffe08a','#ffe9a6','#f3b443','#7a4208']);x.fill();
@@ -1391,7 +1405,7 @@ function rkTop(x,H){
  x.fillText('AM',128,316.7);['54','70','90','110','130','160'].forEach((t,i)=>x.fillText(t,143+i*21,316.7));
  for(let i=0;i<=30;i++){const a=137.5+i*4.1;x.fillRect(a,276,.8,i%5?1.6:3);x.fillRect(a,i%5?309:307.6,.8,i%5?1.6:3)}
  // marcos de los vúmetros
- for(const s of [54,288]){rkRR(x,s,264,48,87,5);x.fillStyle=rkLin(x,s,264,s+48,351,['#2a1c18','#0d0807']);x.fill();x.strokeStyle=rkChrome(x,s,264,s+48,351);x.lineWidth=2.5;x.stroke()}
+ for(const s of [54,288]){rkRR(x,s,263,48,85,5);x.fillStyle=rkLin(x,s,264,s+48,351,['#2a1c18','#0d0807']);x.fill();x.strokeStyle=rkChrome(x,s,264,s+48,351);x.lineWidth=2.5;x.stroke()}
  x.restore();
 }
 // el color de las luces cambia despacio: unas veces todo el arco, otras por zonas que se funden
@@ -1409,7 +1423,7 @@ function rkTube(x,pathFn,H,w,T,B,x0,x1,stripe){
 const RKS=.8,rkSlim=x=>{x.translate(195,0);x.scale(RKS,1);x.translate(-195,0)};
 // vúmetro en rejilla: barras completas arriba y en triángulo abajo, verde, amarillo y rojo suaves
 function rkVu(x,X,v,peak){const n=15;
- for(let i=0;i<n;i++){const w=i<6?12+i*5.6:40,Y=342.5-i*5.25,c=i<8?'126,196,120':i<12?'236,205,104':'218,98,88',lit=i<v*n,pk=i===Math.min(n-1,Math.floor(peak*n))&&peak>.04;
+ for(let i=0;i<n;i++){const w=i<6?12+i*5.6:40,Y=340-i*5.2,c=i<8?'126,196,120':i<12?'236,205,104':'218,98,88',lit=i<v*n,pk=i===Math.min(n-1,Math.floor(peak*n))&&peak>.04;
   rkRR(x,X+24-w/2,Y,w,3.1,1.5);x.fillStyle='rgba('+c+','+(lit?.95:pk?.75:.13)+')';if(lit){x.shadowColor='rgb('+c+')';x.shadowBlur=6}x.fill();x.shadowBlur=0}}
 // nivel de cada canal en este instante; mientras se analiza la canción, una estimación
 function rkLevels(T){const o=songs.find(q=>q.id===cur),p=au.currentTime*30,i=Math.floor(p),f=p-i;
@@ -1488,22 +1502,22 @@ function rkFrame(T,level,B){
  x.save();x.setTransform(1,0,0,1,0,0);x.drawImage(rk.top,0,0);x.restore();rkReds(x,VH,T,B,on);
  // aguja del dial: avanza con la canción
  rk.tune=(rk.tune||0)+(prog-(rk.tune||0))*.06;const nx=137+124*rk.tune;
- x.save();rkSlim(x);x.fillStyle='rgba(120,0,0,.28)';x.fillRect(nx+1.8,268,2,50);x.save();x.shadowColor='#ff2a1a';x.shadowBlur=5;x.fillStyle='#d4161c';x.fillRect(nx,267.5,1.8,51);x.restore();
+ x.save();rkSlim(x);x.translate(0,18);x.fillStyle='rgba(120,0,0,.28)';x.fillRect(nx+1.8,268,2,50);x.save();x.shadowColor='#ff2a1a';x.shadowBlur=5;x.fillStyle='#d4161c';x.fillRect(nx,267.5,1.8,51);x.restore();
  x.fillStyle=rkLin(x,119,267,195,319,['rgba(255,255,255,.34)','rgba(255,255,255,.06)','rgba(255,255,255,0)']);x.beginPath();x.moveTo(119,267.5);x.lineTo(214,267.5);x.lineTo(182,318.5);x.lineTo(119,318.5);x.closePath();x.fill();
  // vúmetros: nivel real de cada canal
  const in2=on?rkLevels(T):[0,0];
  for(let i=0;i<2;i++){rk.vu[i]+=(in2[i]-rk.vu[i])*(in2[i]>rk.vu[i]?.5:.13);if(rk.vu[i]>=rk.peak[i]){rk.peak[i]=rk.vu[i];rk.hold[i]=T}else if(T-rk.hold[i]>.55||T<rk.hold[i])rk.peak[i]=Math.max(rk.vu[i],rk.peak[i]-.014);rkVu(x,i?288:54,rk.vu[i],rk.peak[i])}
  x.restore();
  // LED de avance: se encienden uno a uno con la canción
- for(let i=0;i<25;i++){const a=127.8+i*5.6,v=Math.max(0,Math.min(1,prog*25-i)),head=v>0&&v<1;dot(a,395,2.2,'#5a2c0c');
-  if(v){const z=head?Math.max(v,.35+.35*Math.sin(T*4)):1;dot(a,395,4,'rgba(255,130,20,'+.2*z+')');dot(a,395,2.2,'rgba(255,140,28,'+z+')');dot(a-.5,394.4,1.1,'rgba(255,232,180,'+z+')')}else dot(a-.7,394.2,.7,'rgba(255,190,130,.25)')}
+ for(let i=0;i<25;i++){const a=127.8+i*5.6,v=Math.max(0,Math.min(1,prog*25-i)),head=v>0&&v<1;dot(a,409.5,2.2,'#5a2c0c');
+  if(v){const z=head?Math.max(v,.35+.35*Math.sin(T*4)):1;dot(a,409.5,4,'rgba(255,130,20,'+.2*z+')');dot(a,409.5,2.2,'rgba(255,140,28,'+z+')');dot(a-.5,408.9,1.1,'rgba(255,232,180,'+z+')')}else dot(a-.7,408.7,.7,'rgba(255,190,130,.25)')}
  // ---- textos y mandos ----
  if(o&&o.art&&rk.art.dataset.id!==o.id+o.art.length){rk.art.dataset.id=o.id+o.art.length;rk.art.src=o.art}else if((!o||!o.art)&&rk.art.hasAttribute('src')){rk.art.removeAttribute('src');delete rk.art.dataset.id}
- const key=o?[o.id,o.title,o.artist,o.album,rating(o),au.paused,$('shuf').getAttribute('aria-pressed'),$('rep').getAttribute('aria-pressed'),$('kar').getAttribute('aria-pressed')].join('|'):'-';
+ const key=o?[o.id,o.title,o.artist,o.album,rating(o),au.paused,$('shuf').getAttribute('aria-pressed'),$('rep').getAttribute('aria-pressed'),$('kar').getAttribute('aria-pressed'),$('lyr').hidden].join('|'):'-';
  if(key!==rkKey){rkKey=key;
   const tt=o?o.title:'Mi música',al=o&&o.album&&norm(o.album)!==norm(tt)?o.album:'',ar=(o?o.artist:'');if(rk.tt!==tt+'|'+al+'|'+ar){rk.tt=tt+'|'+al+'|'+ar;rkTick(rk.dial.children[0],[tt,al]);rkMq(rk.dial.children[1],ar)}
   const n=o?rating(o):0;[...rk.jw.children].forEach((b,i)=>{b.classList.toggle('lit',i<n);b.setAttribute('aria-pressed',i+1===n)});
-  rk.v.querySelector('#rkplay b').innerHTML=rkSvg(au.paused?'play':'pause');
+  rk.v.querySelector('#rkly').setAttribute('aria-pressed',!$('lyr').hidden);rk.v.querySelector('#rkplay b').innerHTML=rkSvg(au.paused?'play':'pause');
   for(const [a2,b] of [['rkshuf','shuf'],['rkrep','rep'],['rkkar','kar']])rk.v.querySelector('#'+a2).setAttribute('aria-pressed',$(b).getAttribute('aria-pressed')==='true')}
  const[list,n]=rkLines(),ly=list.length?(n<0?'♪':(list[n]?list[n].text||'♪':'♪')):(o?'Sin letra todavía':'');
  if(ly!==rkLyr){rkLyr=ly;const box=rk.line.firstElementChild,s=box.firstElementChild;s.classList.remove('rkgo');rkMq(box,ly);if(!box.classList.contains('run')){void s.offsetWidth;s.classList.add('rkgo')}}
